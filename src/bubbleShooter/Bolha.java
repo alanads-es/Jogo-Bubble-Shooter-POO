@@ -1,15 +1,16 @@
 package bubbleShooter;
 
-import java.awt.*;
+import java.awt.Color;
+import java.awt.Graphics2D;
 
 public class Bolha {
 
     private double x, y;
     private double raio;
     private double velX, velY;
+    private Color cor = Color.BLUE;
 
-    public Bolha(double x, double y, double raio,
-                 double velX, double velY) {
+    public Bolha(double x, double y, double raio, double velX, double velY) {
         this.x = x;
         this.y = y;
         this.raio = raio;
@@ -44,13 +45,15 @@ public class Bolha {
     }
 
     public void desenhar(Graphics2D g) {
+        int posicaoX = (int) Math.round(x);
+        int posicaoY = (int) Math.round(y);
+        int diametro = (int) Math.round(raio * 2);
+
+        g.setColor(cor);
+        g.fillOval(posicaoX, posicaoY, diametro, diametro);
+
         g.setColor(Color.BLACK);
-        g.drawOval(
-                (int) x,
-                (int) y,
-                (int) (raio * 2),
-                (int) (raio * 2)
-        );
+        g.drawOval(posicaoX, posicaoY, diametro, diametro);
     }
 
     public double getX() {
@@ -91,5 +94,9 @@ public class Bolha {
 
     public void setVelY(double velY) {
         this.velY = velY;
+    }
+
+    public void setCor(Color cor) {
+        this.cor = cor;
     }
 }

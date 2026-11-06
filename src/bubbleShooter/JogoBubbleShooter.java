@@ -2,20 +2,34 @@ package bubbleShooter;
 
 import base.Jogo;
 
-import java.awt.*;
+import java.awt.Color;
+import java.awt.Graphics2D;
 import java.awt.event.MouseEvent;
-import java.util.ArrayList;
-
+import java.util.Random;
 
 public class JogoBubbleShooter extends Jogo {
 
     private Projetil projetil;
-    private ArrayList<Bolha> bolhas;
+    private Tabuleiro tabuleiro;
     private Mira mira;
 
     private boolean disparado;
 
     private static final double VELOCIDADE_PROJETIL = 7.0;
+
+    private static final Color[] CORES = {
+            Color.RED,
+            Color.YELLOW,
+            Color.BLUE,
+            Color.GREEN,
+            Color.MAGENTA
+    };
+
+    private final Random random = new Random();
+
+    private Color sortearCor() {
+        return CORES[random.nextInt(CORES.length)];
+    }
 
     @Override
     public void inicializar(int largura, int altura) {
@@ -24,10 +38,8 @@ public class JogoBubbleShooter extends Jogo {
         double centroX = largura / 2.0;
         double centroY = altura - 45.0;
 
-        // Cria a mira na parte inferior da tela.
         mira = new Mira(centroX, centroY);
 
-        // Cria o projétil parado no centro.
         double raioProjetil = 15;
 
         projetil = new Projetil(
@@ -38,33 +50,43 @@ public class JogoBubbleShooter extends Jogo {
                 0
         );
 
+        projetil.setCor(sortearCor());
+
         disparado = false;
 
-        // Cria as bolhas do cenário.
-        bolhas = new ArrayList<>();
-
         int raio = 15;
-        int quantidade = 4;
-        int espacamento = raio * 2;
+        int linhas = 10;
+        int colunas = 8;
 
-        int inicioX = (largura - quantidade * espacamento) / 2;
-        int y = altura / 2;
+        int larguraTabuleiro = colunas * raio * 2 + raio;
+        int inicioX = (largura - larguraTabuleiro) / 2;
+        int inicioY = 50;
 
-        for (int i = 0; i < quantidade; i++) {
-            bolhas.add(new Bolha(
-                    inicioX + i * espacamento,
-                    y,
-                    raio,
-                    0,
-                    0
-            ));
+        tabuleiro = new Tabuleiro(
+                linhas,
+                colunas,
+                raio,
+                inicioX,
+                inicioY
+        );
+
+        // Preenche as cinco primeiras fileiras com bolhas coloridas.
+        for (int linha = 0; linha < 5; linha++) {
+            for (int coluna = 0; coluna < colunas; coluna++) {
+
+                Bolha bolha = new Bolha(0, 0, raio, 0, 0);
+
+                bolha.setCor(sortearCor());
+
+                tabuleiro.adicionarBolha(linha, coluna, bolha);
+            }
         }
     }
-
 
     @Override
     public void atualizar() {
         if (disparado) {
+
             projetil.mover();
 
             boolean saiuPorBaixo = projetil.tratarBordas(
@@ -74,18 +96,16 @@ public class JogoBubbleShooter extends Jogo {
 
             if (saiuPorBaixo) {
                 reiniciarProjetil();
+
+            } else if (tabuleiro.encaixarProjetil(projetil)) {
+                reiniciarProjetil();
             }
         }
     }
 
     @Override
     public void desenhar(Graphics2D g) {
-        // Desenha as bolhas do cenário.
-        for (Bolha bolha : bolhas) {
-            bolha.desenhar(g);
-        }
-
-        // Desenha o projétil e a mira.
+        tabuleiro.desenhar(g);
         projetil.desenhar(g);
         mira.desenhar(g);
     }
@@ -108,7 +128,6 @@ public class JogoBubbleShooter extends Jogo {
     }
 
     private void disparar() {
-        // Impede disparar outra bolha enquanto a atual está em movimento.
         if (disparado) {
             return;
         }
@@ -127,13 +146,17 @@ public class JogoBubbleShooter extends Jogo {
     private void reiniciarProjetil() {
         double centroX = getLargura() / 2.0;
         double centroY = getAltura() - 45.0;
-        double raio = projetil.getRaio();
+        double raio = 15;
 
-        projetil.setX(centroX - raio);
-        projetil.setY(centroY - raio);
+        projetil = new Projetil(
+                centroX - raio,
+                centroY - raio,
+                raio,
+                0,
+                0
+        );
 
-        projetil.setVelX(0);
-        projetil.setVelY(0);
+        projetil.setCor(sortearCor());
 
         disparado = false;
     }

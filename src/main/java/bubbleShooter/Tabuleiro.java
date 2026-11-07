@@ -1,6 +1,8 @@
 
 package bubbleShooter;
 
+import javafx.scene.canvas.GraphicsContext;
+
 import java.awt.Graphics2D;
 import java.util.LinkedList;
 import java.util.ArrayList;
@@ -25,9 +27,9 @@ public class Tabuleiro {
         bolhas.remove(bolha);
     }
 
-    public void desenhar(Graphics2D g) {
+    public void desenhar(GraphicsContext gc) {
         for (Bolha bolha : bolhas) {
-            bolha.desenhar(g);
+            bolha.desenhar(gc);
         }
     }
 

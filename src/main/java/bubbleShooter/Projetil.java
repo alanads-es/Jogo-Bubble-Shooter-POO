@@ -1,6 +1,6 @@
 package bubbleShooter;
 
-import java.awt.*;
+import javafx.scene.canvas.GraphicsContext;
 
 public class Projetil extends Bolha {
 
@@ -10,7 +10,7 @@ public class Projetil extends Bolha {
     }
 
     @Override
-    public void desenhar(Graphics2D g) {
-        super.desenhar(g);
+    public void desenhar(GraphicsContext gc) {
+        super.desenhar(gc);
     }
 }

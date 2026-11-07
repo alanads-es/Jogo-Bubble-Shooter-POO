@@ -1,9 +1,9 @@
 package base;
 
-import java.awt.Graphics2D;
-import java.awt.event.KeyEvent;
-import java.awt.event.MouseEvent;
-import java.awt.event.MouseWheelEvent;
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.input.ScrollEvent;
 
 public abstract class Jogo {
 
@@ -25,19 +25,13 @@ public abstract class Jogo {
 
     public abstract void atualizar();
 
-    public abstract void desenhar(Graphics2D g);
+    public abstract void desenhar(GraphicsContext gc);
 
     public void teclaPressionada(KeyEvent e) {}
-
     public void teclaLiberada(KeyEvent e) {}
-
     public void mousePressionado(MouseEvent e) {}
-
     public void mouseLiberado(MouseEvent e) {}
-
     public void mouseMovido(MouseEvent e) {}
-
-    public void rodaMouseGirada(MouseWheelEvent e) {}
-
     public void mouseArrastado(MouseEvent e) {}
+    public void rodaMouseGirada(ScrollEvent e) {} // ScrollEvent em vez de MouseWheelEvent
 }

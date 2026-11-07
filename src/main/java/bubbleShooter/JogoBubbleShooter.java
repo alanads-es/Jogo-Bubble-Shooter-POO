@@ -1,10 +1,10 @@
 package bubbleShooter;
 
 import base.Jogo;
-
-import java.awt.Color;
-import java.awt.Graphics2D;
-import java.awt.event.MouseEvent;
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.input.MouseButton;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.paint.Color;
 import java.util.Random;
 
 public class JogoBubbleShooter extends Jogo {
@@ -14,15 +14,10 @@ public class JogoBubbleShooter extends Jogo {
     private Mira mira;
 
     private boolean disparado;
-
     private static final double VELOCIDADE_PROJETIL = 7.0;
 
     private static final Color[] CORES = {
-            Color.RED,
-            Color.YELLOW,
-            Color.BLUE,
-            Color.GREEN,
-            Color.MAGENTA
+            Color.RED, Color.YELLOW, Color.BLUE, Color.GREEN, Color.MAGENTA
     };
 
     private final Random random = new Random();
@@ -39,64 +34,37 @@ public class JogoBubbleShooter extends Jogo {
         double centroY = altura - 45.0;
 
         mira = new Mira(centroX, centroY);
-
         double raioProjetil = 15;
 
         projetil = new Projetil(
                 centroX - raioProjetil,
                 centroY - raioProjetil,
-                raioProjetil,
-                0,
-                0
+                raioProjetil, 0, 0
         );
 
         projetil.setCor(sortearCor());
-
         disparado = false;
-
-
         int raio = 15;
-
         tabuleiro = new Tabuleiro();
 
         for (int linha = 0; linha < 5; linha++) {
-
             for (int coluna = 0; coluna < 8; coluna++) {
-
                 double x = 100 + coluna * 30;
                 double y = 50 + linha * 30;
-
-                Bolha bolha = new Bolha(
-                        x,
-                        y,
-                        raio,
-                        0,
-                        0
-                );
-
+                Bolha bolha = new Bolha(x, y, raio, 0, 0);
                 bolha.setCor(sortearCor());
-
                 tabuleiro.adicionarBolha(bolha);
             }
         }
         tabuleiro.testarVizinhos();
-
     }
-
 
     @Override
     public void atualizar() {
-
         if (disparado) {
-
             for (int i = 0; i < 4; i++) {
-
                 projetil.mover();
-
-                boolean saiuPorBaixo = projetil.tratarBordas(
-                        getLargura(),
-                        getAltura()
-                );
+                boolean saiuPorBaixo = projetil.tratarBordas(getLargura(), getAltura());
 
                 if (saiuPorBaixo) {
                     reiniciarProjetil();
@@ -104,9 +72,7 @@ public class JogoBubbleShooter extends Jogo {
                 }
 
                 if (tabuleiro.encaixarProjetil(projetil)) {
-
                     reiniciarProjetil();
-
                     break;
                 }
             }
@@ -119,7 +85,6 @@ public class JogoBubbleShooter extends Jogo {
         }
 
         double angulo = mira.getAngulo();
-
         double velX = VELOCIDADE_PROJETIL * Math.cos(angulo);
         double velY = VELOCIDADE_PROJETIL * Math.sin(angulo);
 
@@ -137,21 +102,18 @@ public class JogoBubbleShooter extends Jogo {
         projetil = new Projetil(
                 centroX - raio,
                 centroY - raio,
-                raio,
-                0,
-                0
+                raio, 0, 0
         );
 
         projetil.setCor(sortearCor());
-
         disparado = false;
     }
 
     @Override
-    public void desenhar(Graphics2D g) {
-        tabuleiro.desenhar(g);
-        projetil.desenhar(g);
-        mira.desenhar(g);
+    public void desenhar(GraphicsContext gc) {
+        tabuleiro.desenhar(gc);
+        projetil.desenhar(gc);
+        mira.desenhar(gc);
     }
 
     @Override
@@ -166,9 +128,8 @@ public class JogoBubbleShooter extends Jogo {
 
     @Override
     public void mousePressionado(MouseEvent e) {
-        if (e.getButton() == MouseEvent.BUTTON1) {
+        if (e.getButton() == MouseButton.PRIMARY) {
             disparar();
         }
     }
-
 }

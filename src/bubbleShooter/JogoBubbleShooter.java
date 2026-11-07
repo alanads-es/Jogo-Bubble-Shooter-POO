@@ -54,76 +54,62 @@ public class JogoBubbleShooter extends Jogo {
 
         disparado = false;
 
+
         int raio = 15;
-        int linhas = 10;
-        int colunas = 8;
 
-        int larguraTabuleiro = colunas * raio * 2 + raio;
-        int inicioX = (largura - larguraTabuleiro) / 2;
-        int inicioY = 50;
+        tabuleiro = new Tabuleiro();
 
-        tabuleiro = new Tabuleiro(
-                linhas,
-                colunas,
-                raio,
-                inicioX,
-                inicioY
-        );
-
-        // Preenche as cinco primeiras fileiras com bolhas coloridas.
         for (int linha = 0; linha < 5; linha++) {
-            for (int coluna = 0; coluna < colunas; coluna++) {
 
-                Bolha bolha = new Bolha(0, 0, raio, 0, 0);
+            for (int coluna = 0; coluna < 8; coluna++) {
+
+                double x = 100 + coluna * 30;
+                double y = 50 + linha * 30;
+
+                Bolha bolha = new Bolha(
+                        x,
+                        y,
+                        raio,
+                        0,
+                        0
+                );
 
                 bolha.setCor(sortearCor());
 
-                tabuleiro.adicionarBolha(linha, coluna, bolha);
+                tabuleiro.adicionarBolha(bolha);
             }
         }
+        tabuleiro.testarVizinhos();
+
     }
+
 
     @Override
     public void atualizar() {
+
         if (disparado) {
 
-            projetil.mover();
+            for (int i = 0; i < 4; i++) {
 
-            boolean saiuPorBaixo = projetil.tratarBordas(
-                    getLargura(),
-                    getAltura()
-            );
+                projetil.mover();
 
-            if (saiuPorBaixo) {
-                reiniciarProjetil();
+                boolean saiuPorBaixo = projetil.tratarBordas(
+                        getLargura(),
+                        getAltura()
+                );
 
-            } else if (tabuleiro.encaixarProjetil(projetil)) {
-                reiniciarProjetil();
+                if (saiuPorBaixo) {
+                    reiniciarProjetil();
+                    break;
+                }
+
+                if (tabuleiro.encaixarProjetil(projetil)) {
+
+                    reiniciarProjetil();
+
+                    break;
+                }
             }
-        }
-    }
-
-    @Override
-    public void desenhar(Graphics2D g) {
-        tabuleiro.desenhar(g);
-        projetil.desenhar(g);
-        mira.desenhar(g);
-    }
-
-    @Override
-    public void mouseMovido(MouseEvent e) {
-        mira.atualizarAngulo(e.getX(), e.getY());
-    }
-
-    @Override
-    public void mouseArrastado(MouseEvent e) {
-        mira.atualizarAngulo(e.getX(), e.getY());
-    }
-
-    @Override
-    public void mousePressionado(MouseEvent e) {
-        if (e.getButton() == MouseEvent.BUTTON1) {
-            disparar();
         }
     }
 
@@ -160,4 +146,29 @@ public class JogoBubbleShooter extends Jogo {
 
         disparado = false;
     }
+
+    @Override
+    public void desenhar(Graphics2D g) {
+        tabuleiro.desenhar(g);
+        projetil.desenhar(g);
+        mira.desenhar(g);
+    }
+
+    @Override
+    public void mouseMovido(MouseEvent e) {
+        mira.atualizarAngulo(e.getX(), e.getY());
+    }
+
+    @Override
+    public void mouseArrastado(MouseEvent e) {
+        mira.atualizarAngulo(e.getX(), e.getY());
+    }
+
+    @Override
+    public void mousePressionado(MouseEvent e) {
+        if (e.getButton() == MouseEvent.BUTTON1) {
+            disparar();
+        }
+    }
+
 }

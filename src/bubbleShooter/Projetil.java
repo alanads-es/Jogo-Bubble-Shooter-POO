@@ -11,13 +11,6 @@ public class Projetil extends Bolha {
 
     @Override
     public void desenhar(Graphics2D g) {
-        g.setColor(Color.BLACK);
-
-        g.drawOval(
-                (int) getX(),
-                (int) getY(),
-                (int) (getRaio() * 2),
-                (int) (getRaio() * 2)
-        );
+        super.desenhar(g);
     }
 }

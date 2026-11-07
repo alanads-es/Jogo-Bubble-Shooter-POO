@@ -23,7 +23,6 @@ public class Mira {
                 mouseX - x
         );
 
-        // Mantém a mira apontada para cima.
         if (novoAngulo > 0) {
             if (novoAngulo < Math.PI / 2) {
                 novoAngulo = -LIMITE_ANGULO;
@@ -32,7 +31,6 @@ public class Mira {
             }
         }
 
-        // Evita que a seta fique quase horizontal.
         if (novoAngulo > -LIMITE_ANGULO) {
             novoAngulo = -LIMITE_ANGULO;
         }
@@ -54,7 +52,6 @@ public class Mira {
         g.setColor(Color.BLUE);
         g.setStroke(new BasicStroke(3));
 
-        // Desenha o corpo da seta.
         g.drawLine(
                 (int) x,
                 (int) y,
@@ -62,7 +59,6 @@ public class Mira {
                 (int) fimY
         );
 
-        // Calcula os dois lados da ponta.
         double anguloEsquerda =
                 angulo + Math.toRadians(150);
 

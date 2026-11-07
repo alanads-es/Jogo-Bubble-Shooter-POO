@@ -1,165 +1,208 @@
+
 package bubbleShooter;
 
 import java.awt.Graphics2D;
+import java.util.LinkedList;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Queue;
+import java.util.Set;
 
 public class Tabuleiro {
 
-    private Bolha[][] grade;
+    private LinkedList<Bolha> bolhas;
 
-    private int linhas;
-    private int colunas;
-    private int raio;
-    private int inicioX;
-    private int inicioY;
-
-    public Tabuleiro(int linhas, int colunas, int raio, int inicioX, int inicioY) {
-        this.linhas = linhas;
-        this.colunas = colunas;
-        this.raio = raio;
-        this.inicioX = inicioX;
-        this.inicioY = inicioY;
-
-        grade = new Bolha[linhas][colunas];
+    public Tabuleiro() {
+        bolhas = new LinkedList<>();
     }
 
-    public double calcularX(int linha, int coluna) {
-        return inicioX + coluna * (raio * 2) + (linha % 2) * raio;
+    public void adicionarBolha(Bolha bolha) {
+        bolhas.add(bolha);
     }
 
-    public double calcularY(int linha) {
-        return inicioY + linha * (raio * Math.sqrt(3));
-    }
-
-    public boolean adicionarBolha(int linha, int coluna, Bolha bolha) {
-
-        if (linha < 0 || linha >= linhas || coluna < 0 || coluna >= colunas) {
-            return false;
-        }
-
-        if (grade[linha][coluna] != null) {
-            return false;
-        }
-
-        bolha.setX(calcularX(linha, coluna));
-        bolha.setY(calcularY(linha));
-
-        grade[linha][coluna] = bolha;
-
-        return true;
+    public void removerBolha(Bolha bolha) {
+        bolhas.remove(bolha);
     }
 
     public void desenhar(Graphics2D g) {
-
-        for (int linha = 0; linha < linhas; linha++) {
-            for (int coluna = 0; coluna < colunas; coluna++) {
-
-                if (grade[linha][coluna] != null) {
-                    grade[linha][coluna].desenhar(g);
-                }
-            }
+        for (Bolha bolha : bolhas) {
+            bolha.desenhar(g);
         }
-    }
-
-    public Bolha getBolha(int linha, int coluna) {
-        return grade[linha][coluna];
-    }
-
-    public boolean verificarColisao(Bolha projetil) {
-
-        for (int linha = 0; linha < linhas; linha++) {
-            for (int coluna = 0; coluna < colunas; coluna++) {
-
-                Bolha bolha = grade[linha][coluna];
-
-                if (bolha != null) {
-
-                    double dx = (projetil.getX() + projetil.getRaio()) - (bolha.getX() + bolha.getRaio());
-                    double dy = (projetil.getY() + projetil.getRaio()) - (bolha.getY() + bolha.getRaio());
-                    double distancia = Math.sqrt(dx * dx + dy * dy);
-                    double distanciaMinima = projetil.getRaio() + bolha.getRaio();
-
-                    if (distancia <= distanciaMinima) {
-                        return true;
-                    }
-                }
-            }
-        }
-
-        return false;
     }
 
     public boolean encaixarProjetil(Bolha projetil) {
 
-        for (int linha = 0; linha < linhas; linha++) {
-            for (int coluna = 0; coluna < colunas; coluna++) {
+        double centroX = projetil.getX() + projetil.getRaio();
+        double centroY = projetil.getY() + projetil.getRaio();
 
-                Bolha bolha = grade[linha][coluna];
+        double menorDistancia = Double.MAX_VALUE;
 
-                if (bolha != null) {
+        double melhorX = 0;
+        double melhorY = 0;
 
-                    double dx = (projetil.getX() + projetil.getRaio()) - (bolha.getX() + bolha.getRaio());
-                    double dy = (projetil.getY() + projetil.getRaio()) - (bolha.getY() + bolha.getRaio());
-                    double distancia = Math.sqrt(dx * dx + dy * dy);
-                    double distanciaMinima = projetil.getRaio() + bolha.getRaio();
+        boolean encontrouPosicao = false;
 
-                    if (distancia <= distanciaMinima) {
+        for (Bolha bolha : bolhas) {
 
-                        int[][] vizinhos;
+            double bolhaX = bolha.getX() + bolha.getRaio();
+            double bolhaY = bolha.getY() + bolha.getRaio();
 
-                        if (linha % 2 == 0) {
+            double dx = centroX - bolhaX;
+            double dy = centroY - bolhaY;
 
-                            vizinhos = new int[][]{
-                                    {0, -1}, {0, 1},
-                                    {-1, -1}, {-1, 0},
-                                    {1, -1}, {1, 0}
-                            };
+            double distancia = Math.sqrt(dx * dx + dy * dy);
 
-                        } else {
+            double distanciaMinima =
+                    projetil.getRaio() + bolha.getRaio();
 
-                            vizinhos = new int[][]{
-                                    {0, -1}, {0, 1},
-                                    {-1, 0}, {-1, 1},
-                                    {1, 0}, {1, 1}
-                            };
+            if (distancia <= distanciaMinima) {
+
+                for (int i = 0; i < 72; i++) {
+
+                    double angulo = 2 * Math.PI * i / 72;
+
+                    double novoCentroX = bolhaX
+                            + distanciaMinima * Math.cos(angulo);
+
+                    double novoCentroY = bolhaY
+                            + distanciaMinima * Math.sin(angulo);
+
+                    boolean posicaoLivre = true;
+
+                    for (Bolha outra : bolhas) {
+
+                        double outraX = outra.getX() + outra.getRaio();
+                        double outraY = outra.getY() + outra.getRaio();
+
+                        double diferencaX = novoCentroX - outraX;
+                        double diferencaY = novoCentroY - outraY;
+
+                        double distanciaEntre = Math.sqrt(
+                                diferencaX * diferencaX
+                                        + diferencaY * diferencaY
+                        );
+
+                        double limite =
+                                projetil.getRaio() + outra.getRaio();
+
+                        if (distanciaEntre < limite - 0.001) {
+                            posicaoLivre = false;
+                            break;
                         }
+                    }
 
-                        int melhorLinha = -1;
-                        int melhorColuna = -1;
+                    if (posicaoLivre) {
 
-                        double menorDistancia = Double.MAX_VALUE;
+                        double distanciaCandidato = Math.sqrt(
+                                Math.pow(novoCentroX - centroX, 2)
+                                        + Math.pow(novoCentroY - centroY, 2)
+                        );
 
-                        for (int[] vizinho : vizinhos) {
+                        if (distanciaCandidato < menorDistancia) {
 
-                            int novaLinha = linha + vizinho[0];
-                            int novaColuna = coluna + vizinho[1];
+                            menorDistancia = distanciaCandidato;
 
-                            if (novaLinha >= 0 && novaLinha < linhas && novaColuna >= 0 && novaColuna < colunas && grade[novaLinha][novaColuna] == null) {
+                            melhorX = novoCentroX - projetil.getRaio();
+                            melhorY = novoCentroY - projetil.getRaio();
 
-                                double novoX = calcularX(novaLinha, novaColuna);
-                                double novoY = calcularY(novaLinha);
-                                double diferencaX = (projetil.getX() + projetil.getRaio()) - (novoX + projetil.getRaio());
-                                double diferencaY = (projetil.getY() + projetil.getRaio()) - (novoY + projetil.getRaio());
-                                double distanciaPosicao = Math.sqrt(diferencaX * diferencaX + diferencaY * diferencaY);
-
-                                if (distanciaPosicao < menorDistancia) {
-
-                                    menorDistancia = distanciaPosicao;
-                                    melhorLinha = novaLinha;
-                                    melhorColuna = novaColuna;
-                                }
-                            }
+                            encontrouPosicao = true;
                         }
-
-                        if (melhorLinha != -1) {
-                            adicionarBolha(melhorLinha, melhorColuna, projetil);
-                        }
-
-                        return true;
                     }
                 }
             }
         }
 
+        if (encontrouPosicao) {
+
+            projetil.setX(melhorX);
+            projetil.setY(melhorY);
+
+            projetil.setVelX(0);
+            projetil.setVelY(0);
+
+            bolhas.add(projetil);
+
+            List<Bolha> grupo = encontrarGrupoMesmaCor(projetil);
+
+            if (grupo.size() >= 3) {
+                bolhas.removeAll(grupo);
+            }
+
+            return true;
+        }
+
         return false;
+    }
+
+    private boolean saoVizinhas(Bolha b1, Bolha b2) {
+
+        double centroX1 = b1.getX() + b1.getRaio();
+        double centroY1 = b1.getY() + b1.getRaio();
+
+        double centroX2 = b2.getX() + b2.getRaio();
+        double centroY2 = b2.getY() + b2.getRaio();
+
+        double dx = centroX2 - centroX1;
+        double dy = centroY2 - centroY1;
+
+        double distancia = Math.sqrt(dx * dx + dy * dy);
+
+        double limite = b1.getRaio() + b2.getRaio();
+
+        return distancia <= limite + 0.5;
+    }
+
+    public void testarVizinhos() {
+
+        for (int i = 0; i < bolhas.size(); i++) {
+
+            for (int j = i + 1; j < bolhas.size(); j++) {
+
+                Bolha b1 = bolhas.get(i);
+                Bolha b2 = bolhas.get(j);
+            }
+        }
+    }
+
+    private boolean mesmaCor(Bolha b1, Bolha b2) {
+        return b1.getCor().equals(b2.getCor());
+    }
+
+    private List<Bolha> encontrarGrupoMesmaCor(Bolha origem) {
+
+        List<Bolha> grupo = new ArrayList<>();
+
+        Queue<Bolha> fila = new LinkedList<>();
+
+        Set<Bolha> visitadas = new HashSet<>();
+
+        fila.add(origem);
+        visitadas.add(origem);
+
+        while (!fila.isEmpty()) {
+
+            Bolha atual = fila.poll();
+
+            grupo.add(atual);
+
+            for (Bolha candidata : bolhas) {
+
+                if (!visitadas.contains(candidata)
+                        && saoVizinhas(atual, candidata)
+                        && mesmaCor(atual, candidata)) {
+
+                    visitadas.add(candidata);
+
+                    fila.add(candidata);
+                }
+            }
+        }
+
+        return grupo;
+    }
+
+    public LinkedList<Bolha> getBolhas() {
+        return bolhas;
     }
 }

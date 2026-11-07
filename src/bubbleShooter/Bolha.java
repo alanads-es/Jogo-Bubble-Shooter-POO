@@ -96,7 +96,12 @@ public class Bolha {
         this.velY = velY;
     }
 
+    public Color getCor() {
+        return cor;
+    }
+
     public void setCor(Color cor) {
         this.cor = cor;
     }
+
 }

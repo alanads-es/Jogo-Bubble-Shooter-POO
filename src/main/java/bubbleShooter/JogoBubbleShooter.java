@@ -14,7 +14,10 @@ public class JogoBubbleShooter extends Jogo {
     private Mira mira;
 
     private boolean disparado;
-    private static final double VELOCIDADE_PROJETIL = 7.0;
+    private static final double VELOCIDADE_PROJETIL = 4.0;
+
+    private Estado estado;
+    private double linhaDerrota;
 
     private static final Color[] CORES = {
             Color.RED, Color.YELLOW, Color.BLUE, Color.GREEN, Color.MAGENTA
@@ -29,6 +32,9 @@ public class JogoBubbleShooter extends Jogo {
     @Override
     public void inicializar(int largura, int altura) {
         super.inicializar(largura, altura);
+
+        estado = Estado.JOGANDO;
+        linhaDerrota = altura - 130;
 
         double centroX = largura / 2.0;
         double centroY = altura - 45.0;
@@ -45,22 +51,35 @@ public class JogoBubbleShooter extends Jogo {
         projetil.setCor(sortearCor());
         disparado = false;
         int raio = 15;
+        int diametro = raio * 2;
+
         tabuleiro = new Tabuleiro();
 
+        int quantidadeColunas = (int) Math.ceil((double) largura / diametro);
+
+        double espacamento = quantidadeColunas > 1
+                ? (largura - diametro) / (double) (quantidadeColunas - 1)
+                : diametro;
+
         for (int linha = 0; linha < 5; linha++) {
-            for (int coluna = 0; coluna < 8; coluna++) {
-                double x = 100 + coluna * 30;
-                double y = 50 + linha * 30;
+            for (int coluna = 0; coluna < quantidadeColunas; coluna++) {
+                double x = coluna * espacamento;
+                double y = linha * diametro;
+
                 Bolha bolha = new Bolha(x, y, raio, 0, 0);
                 bolha.setCor(sortearCor());
                 tabuleiro.adicionarBolha(bolha);
             }
         }
+
         tabuleiro.testarVizinhos();
     }
 
     @Override
     public void atualizar() {
+        if (estado != Estado.JOGANDO) {
+            return;
+        }
         if (disparado) {
             for (int i = 0; i < 4; i++) {
                 projetil.mover();
@@ -77,10 +96,12 @@ public class JogoBubbleShooter extends Jogo {
                 }
             }
         }
+        verificarDerrota();
     }
 
     private void disparar() {
-        if (disparado) {
+
+        if (disparado || estado != Estado.JOGANDO) {
             return;
         }
 
@@ -109,9 +130,25 @@ public class JogoBubbleShooter extends Jogo {
         disparado = false;
     }
 
+    private void verificarDerrota() {
+
+        for (Bolha bolha : tabuleiro.getBolhas()) {
+
+            double parteInferior = bolha.getY() + 2 * bolha.getRaio();
+
+            if (parteInferior >= linhaDerrota) {
+                estado = Estado.DERROTA;
+                break;
+            }
+        }
+    }
+
     @Override
     public void desenhar(GraphicsContext gc) {
         tabuleiro.desenhar(gc);
+        gc.setStroke(Color.RED);
+        gc.setLineWidth(3);
+        gc.strokeLine(0, linhaDerrota, getLargura(), linhaDerrota);
         projetil.desenhar(gc);
         mira.desenhar(gc);
     }

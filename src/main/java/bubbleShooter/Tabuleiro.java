@@ -129,6 +129,7 @@ public class Tabuleiro {
 
             if (grupo.size() >= 3) {
                 bolhas.removeAll(grupo);
+                removerBolhasDesconectadasDoTopo();
             }
 
             return true;
@@ -202,6 +203,49 @@ public class Tabuleiro {
         }
 
         return grupo;
+    }
+
+    private void removerBolhasDesconectadasDoTopo() {
+
+        Set<Bolha> conectadas = new HashSet<>();
+
+        Queue<Bolha> fila = new LinkedList<>();
+
+        for (Bolha bolha : bolhas) {
+
+            if (bolha.getY() <= 0.5) {
+
+                fila.add(bolha);
+                conectadas.add(bolha);
+            }
+        }
+
+        while (!fila.isEmpty()) {
+
+            Bolha atual = fila.poll();
+
+            for (Bolha candidata : bolhas) {
+
+                if (!conectadas.contains(candidata)
+                        && saoVizinhas(atual, candidata)) {
+
+                    conectadas.add(candidata);
+                    fila.add(candidata);
+                }
+            }
+        }
+
+        List<Bolha> desconectadas = new ArrayList<>();
+
+        for (Bolha bolha : bolhas) {
+
+            if (!conectadas.contains(bolha)) {
+                desconectadas.add(bolha);
+            }
+        }
+
+        bolhas.removeAll(desconectadas);
+
     }
 
     public LinkedList<Bolha> getBolhas() {

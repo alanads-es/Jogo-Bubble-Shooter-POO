@@ -27,7 +27,7 @@ public class TelaMenu {
         btnJogar.setPrefSize(200, 50);
         btnJogar.setFont(Font.font("Arial", 20));
 
-        btnJogar.setOnAction(e -> gerenciador.mostrarJogo());
+        btnJogar.setOnAction(e -> gerenciador.mostrarTelaFases());
 
         Button btnSair = new Button("Sair");
         btnSair.setPrefSize(200, 50);

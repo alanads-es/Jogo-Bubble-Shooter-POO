@@ -33,6 +33,21 @@ public class Tabuleiro {
         }
     }
 
+    public void atualizar() {
+        boolean algumaBolhaEstourou = false;
+
+        for (int i = bolhas.size() - 1; i >= 0; i--) {
+            if (bolhas.get(i).isMorta()) {
+                bolhas.remove(i);
+                algumaBolhaEstourou = true;
+            }
+        }
+
+        if (algumaBolhaEstourou) {
+            removerBolhasDesconectadasDoTopo();
+        }
+    }
+
     public boolean encaixarProjetil(Bolha projetil) {
 
         double centroX = projetil.getX() + projetil.getRaio();
@@ -46,6 +61,8 @@ public class Tabuleiro {
         boolean encontrouPosicao = false;
 
         for (Bolha bolha : bolhas) {
+
+            if (bolha.isEstourando()) continue;
 
             double bolhaX = bolha.getX() + bolha.getRaio();
             double bolhaY = bolha.getY() + bolha.getRaio();
@@ -73,6 +90,8 @@ public class Tabuleiro {
                     boolean posicaoLivre = true;
 
                     for (Bolha outra : bolhas) {
+
+                        if (outra.isEstourando()) continue;
 
                         double outraX = outra.getX() + outra.getRaio();
                         double outraY = outra.getY() + outra.getRaio();
@@ -128,8 +147,11 @@ public class Tabuleiro {
             List<Bolha> grupo = encontrarGrupoMesmaCor(projetil);
 
             if (grupo.size() >= 3) {
-                bolhas.removeAll(grupo);
-                removerBolhasDesconectadasDoTopo();
+                int delayCascata = 0;
+                for (Bolha b : grupo) {
+                    b.iniciarEstouro(delayCascata);
+                    delayCascata += 6;
+                }
             }
 
             return true;

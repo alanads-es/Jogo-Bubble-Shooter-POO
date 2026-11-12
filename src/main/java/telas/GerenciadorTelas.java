@@ -1,6 +1,7 @@
 package telas;
 
 import base.Janela;
+import fases.Fase;
 import bubbleShooter.JogoBubbleShooter;
 import javafx.scene.Scene;
 import javafx.scene.layout.StackPane;
@@ -21,9 +22,12 @@ public class GerenciadorTelas {
         estagioPrincipal.setScene(menu.criarCena(largura, altura));
     }
 
-    public void mostrarJogo() {
-        JogoBubbleShooter jogo = new JogoBubbleShooter();
-        Janela janela = new Janela(jogo, largura, altura);
+    public void mostrarJogo(Fase fase) {
+        JogoBubbleShooter jogo = new JogoBubbleShooter(fase);
+
+        Janela janela = new Janela(jogo, largura, altura, () -> {
+            mostrarGameOver(0);
+        });
 
         StackPane raiz = new StackPane(janela.getCanvas());
         Scene cenaJogo = new Scene(raiz, largura, altura);
@@ -32,7 +36,14 @@ public class GerenciadorTelas {
         janela.iniciar();
     }
 
-    public void mostrarGameOver(int pontuacao) {
-        // Implementação futura
+    public void mostrarTelaFases() {
+        TelaFases telaFases = new TelaFases(this);
+        estagioPrincipal.setScene(telaFases.criarCena(largura, altura));
     }
+
+    public void mostrarGameOver(int pontuacao) {
+        TelaGameOver gameOver = new TelaGameOver(this);
+        estagioPrincipal.setScene(gameOver.criarCena(largura, altura, pontuacao));
+    }
+
 }

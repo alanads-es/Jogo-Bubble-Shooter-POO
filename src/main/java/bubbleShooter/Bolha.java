@@ -10,6 +10,10 @@ public class Bolha {
     private double velX, velY;
     private Color cor = Color.BLUE;
 
+    private boolean estourando = false;
+    private boolean morta = false;
+    private int delayEstouro = 0;
+
     public Bolha(double x, double y, double raio, double velX, double velY) {
         this.x = x;
         this.y = y;
@@ -19,8 +23,10 @@ public class Bolha {
     }
 
     public void mover() {
-        x += velX;
-        y += velY;
+        if (!estourando) {
+            x += velX;
+            y += velY;
+        }
     }
 
     public boolean tratarBordas(int largura, int altura) {
@@ -31,28 +37,52 @@ public class Bolha {
             x = largura - 2 * raio;
             velX = -Math.abs(velX);
         }
-
         if (y < 0) {
             y = 0;
             velY = Math.abs(velY);
         }
+        return y > altura - 2 * raio;
+    }
 
-        if (y > altura - 2 * raio) {
-            return true;
-        }
+    public void iniciarEstouro(int atrasoFrames) {
+        this.estourando = true;
+        this.delayEstouro = atrasoFrames;
+    }
 
-        return false;
+    public boolean isMorta() {
+        return morta;
     }
 
     public void desenhar(GraphicsContext gc) {
-        double diametro = raio * 2;
+        if (estourando) {
+            if (delayEstouro > 0) {
+                delayEstouro--;
+            } else {
+                raio -= 2.0;
 
-        gc.setFill(cor);
-        gc.fillOval(x, y, diametro, diametro);
+                x += 1.0;
+                y += 1.0;
 
-        gc.setStroke(Color.BLACK);
-        gc.setLineWidth(1);
-        gc.strokeOval(x, y, diametro, diametro);
+                if (raio <= 0) {
+                    raio = 0;
+                    morta = true;
+                }
+            }
+        }
+
+        if (raio > 0) {
+            double diametro = raio * 2;
+            gc.setFill(cor);
+            gc.fillOval(x, y, diametro, diametro);
+
+            gc.setStroke(Color.BLACK);
+            gc.setLineWidth(1);
+            gc.strokeOval(x, y, diametro, diametro);
+        }
+    }
+
+    public boolean isEstourando() {
+        return estourando;
     }
 
     public double getX() { return x; }

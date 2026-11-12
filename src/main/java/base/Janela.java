@@ -13,7 +13,8 @@ public class Janela {
     private final AnimationTimer timer;
     private final Jogo jogo;
 
-    public Janela(Jogo jogo, int largura, int altura) {
+    // Adicionamos um Runnable, que é um bloco de código a ser executado depois
+    public Janela(Jogo jogo, int largura, int altura, Runnable eventoGameOver) {
         this.jogo = jogo;
 
         this.canvas = new Canvas(largura, altura);
@@ -34,8 +35,13 @@ public class Janela {
             public void handle(long agora) {
                 jogo.atualizar();
 
-                GraphicsContext gc = canvas.getGraphicsContext2D();
+                if (jogo.isGameOver()) {
+                    this.stop();
+                    eventoGameOver.run();
+                    return;
+                }
 
+                GraphicsContext gc = canvas.getGraphicsContext2D();
                 gc.clearRect(0, 0, largura, altura);
                 jogo.desenhar(gc);
             }

@@ -1,6 +1,7 @@
 package bubbleShooter;
 
 import base.Jogo;
+import fases.Fase;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
@@ -12,6 +13,7 @@ public class JogoBubbleShooter extends Jogo {
     private Projetil projetil;
     private Tabuleiro tabuleiro;
     private Mira mira;
+    private Fase faseAtual;
 
     private boolean disparado;
     private static final double VELOCIDADE_PROJETIL = 4.0;
@@ -27,6 +29,10 @@ public class JogoBubbleShooter extends Jogo {
 
     private Color sortearCor() {
         return CORES[random.nextInt(CORES.length)];
+    }
+
+    public JogoBubbleShooter(Fase fase) {
+        this.faseAtual = fase;
     }
 
     @Override
@@ -78,6 +84,7 @@ public class JogoBubbleShooter extends Jogo {
     @Override
     public void atualizar() {
         if (estado != Estado.JOGANDO) {
+            tabuleiro.atualizar();
             return;
         }
         if (disparado) {
@@ -134,6 +141,10 @@ public class JogoBubbleShooter extends Jogo {
 
         for (Bolha bolha : tabuleiro.getBolhas()) {
 
+            if (bolha.isEstourando()) {
+                continue;
+            }
+
             double parteInferior = bolha.getY() + 2 * bolha.getRaio();
 
             if (parteInferior >= linhaDerrota) {
@@ -141,6 +152,11 @@ public class JogoBubbleShooter extends Jogo {
                 break;
             }
         }
+    }
+
+    @Override
+    public boolean isGameOver() {
+        return estado == Estado.DERROTA;
     }
 
     @Override

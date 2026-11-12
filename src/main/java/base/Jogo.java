@@ -27,11 +27,13 @@ public abstract class Jogo {
 
     public abstract void desenhar(GraphicsContext gc);
 
+    public abstract boolean isGameOver();
+
     public void teclaPressionada(KeyEvent e) {}
     public void teclaLiberada(KeyEvent e) {}
     public void mousePressionado(MouseEvent e) {}
     public void mouseLiberado(MouseEvent e) {}
     public void mouseMovido(MouseEvent e) {}
     public void mouseArrastado(MouseEvent e) {}
-    public void rodaMouseGirada(ScrollEvent e) {} // ScrollEvent em vez de MouseWheelEvent
+    public void rodaMouseGirada(ScrollEvent e) {}
 }

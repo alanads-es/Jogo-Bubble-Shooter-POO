@@ -7,6 +7,11 @@ import javafx.scene.Scene;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.control.Button;
+import javafx.scene.layout.StackPane;
+
 public class GerenciadorTelas {
 
     private final Stage estagioPrincipal;
@@ -29,8 +34,31 @@ public class GerenciadorTelas {
             mostrarGameOver(0);
         });
 
+
         StackPane raiz = new StackPane(janela.getCanvas());
+
+        Button btnTrajetoria = new Button("Trajetória: ON");
+
+        btnTrajetoria.setPrefSize(145, 35);
+
+        StackPane.setAlignment(btnTrajetoria, Pos.TOP_RIGHT);
+        StackPane.setMargin(btnTrajetoria, new Insets(500, 15, 0, 0));
+
+        btnTrajetoria.setOnAction(e -> {
+
+            jogo.alternarTrajetoria();
+
+            if (jogo.isMostrarTrajetoria()) {
+                btnTrajetoria.setText("Trajetória: ON");
+            } else {
+                btnTrajetoria.setText("Trajetória: OFF");
+            }
+        });
+
+        raiz.getChildren().add(btnTrajetoria);
+
         Scene cenaJogo = new Scene(raiz, largura, altura);
+
 
         estagioPrincipal.setScene(cenaJogo);
         janela.iniciar();

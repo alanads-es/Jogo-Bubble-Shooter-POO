@@ -71,14 +71,24 @@ public class Bolha {
         }
 
         if (raio > 0) {
-            double diametro = raio * 2;
-            gc.setFill(cor);
-            gc.fillOval(x, y, diametro, diametro);
-
-            gc.setStroke(Color.BLACK);
-            gc.setLineWidth(1);
-            gc.strokeOval(x, y, diametro, diametro);
+            desenharForma(gc, x, y, raio, cor);
         }
+    }
+    public static void desenharForma(
+            GraphicsContext gc,
+            double x,
+            double y,
+            double raio,
+            Color cor) {
+
+        double diametro = raio * 2;
+
+        gc.setFill(cor);
+        gc.fillOval(x, y, diametro, diametro);
+
+        gc.setStroke(Color.BLACK);
+        gc.setLineWidth(1.5);
+        gc.strokeOval(x, y, diametro, diametro);
     }
 
     public boolean isEstourando() {

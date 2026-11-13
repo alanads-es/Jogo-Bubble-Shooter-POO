@@ -2,6 +2,7 @@ package bubbleShooter;
 
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
+import java.util.List;
 
 public class Mira {
 
@@ -62,6 +63,115 @@ public class Mira {
                 fimX + tamanhoPonta * Math.cos(anguloDireita),
                 fimY + tamanhoPonta * Math.sin(anguloDireita));
     }
+
+    public void desenharTrajetoria(
+            GraphicsContext gc,
+            double raioProjetil,
+            List<Bolha> bolhas,
+            int largura,
+            int altura) {
+
+        double px = x;
+        double py = y;
+
+        double direcaoX = Math.cos(angulo);
+        double direcaoY = Math.sin(angulo);
+
+        double passo = 2.0;
+        double distanciaPonto = 0;
+
+        double pontaX = px;
+        double pontaY = py;
+
+        gc.setFill(Color.DARKGRAY);
+
+        for (int i = 0; i < 3000; i++) {
+
+            double proximoX = px + direcaoX * passo;
+            double proximoY = py + direcaoY * passo;
+
+            if (proximoX < raioProjetil) {
+                proximoX = raioProjetil;
+                direcaoX = Math.abs(direcaoX);
+            } else if (proximoX > largura - raioProjetil) {
+                proximoX = largura - raioProjetil;
+                direcaoX = -Math.abs(direcaoX);
+            }
+
+            if (proximoY < raioProjetil) {
+                proximoY = raioProjetil;
+                direcaoY = Math.abs(direcaoY);
+            }
+
+            boolean colidiu = false;
+
+            for (Bolha bolha : bolhas) {
+
+                if (bolha.isEstourando()) {
+                    continue;
+                }
+
+                double bolhaX = bolha.getX() + bolha.getRaio();
+                double bolhaY = bolha.getY() + bolha.getRaio();
+
+                double dx = proximoX - bolhaX;
+                double dy = proximoY - bolhaY;
+
+                double distancia = Math.sqrt(dx * dx + dy * dy);
+
+                double distanciaMinima = raioProjetil + bolha.getRaio();
+
+                if (distancia <= distanciaMinima) {
+                    colidiu = true;
+                    break;
+                }
+            }
+
+            double deslocamento = Math.sqrt(
+                    Math.pow(proximoX - px, 2)
+                            + Math.pow(proximoY - py, 2)
+            );
+
+            distanciaPonto += deslocamento;
+
+            if (colidiu) {
+                break;
+            }
+
+            px = proximoX;
+            py = proximoY;
+
+            pontaX = px;
+            pontaY = py;
+
+            if (distanciaPonto >= 12) {
+                gc.fillOval(px - 2, py - 2, 4, 4);
+                distanciaPonto = 0;
+            }
+        }
+
+        double anguloSeta = Math.atan2(direcaoY, direcaoX);
+        double tamanhoPonta = 10;
+
+        gc.setStroke(Color.DARKGRAY);
+        gc.setLineWidth(2);
+
+        double esquerda = anguloSeta + Math.toRadians(150);
+        double direita = anguloSeta - Math.toRadians(150);
+
+        gc.strokeLine(
+                pontaX, pontaY,
+                pontaX + tamanhoPonta * Math.cos(esquerda),
+                pontaY + tamanhoPonta * Math.sin(esquerda)
+        );
+
+        gc.strokeLine(
+                pontaX, pontaY,
+                pontaX + tamanhoPonta * Math.cos(direita),
+                pontaY + tamanhoPonta * Math.sin(direita)
+        );
+    }
+
 
     public double getAngulo() {
         return angulo;

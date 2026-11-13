@@ -13,6 +13,7 @@ public class JogoBubbleShooter extends Jogo {
     private Projetil projetil;
     private Tabuleiro tabuleiro;
     private Mira mira;
+    private SeletorBolhas seletorBolhas;
     private Fase faseAtual;
 
     private boolean disparado;
@@ -20,6 +21,8 @@ public class JogoBubbleShooter extends Jogo {
 
     private Estado estado;
     private double linhaDerrota;
+
+    private boolean mostrarTrajetoria = true;
 
     private static final Color[] CORES = {
             Color.RED, Color.YELLOW, Color.BLUE, Color.GREEN, Color.MAGENTA
@@ -33,6 +36,14 @@ public class JogoBubbleShooter extends Jogo {
 
     public JogoBubbleShooter(Fase fase) {
         this.faseAtual = fase;
+    }
+
+    public void alternarTrajetoria() {
+        mostrarTrajetoria = !mostrarTrajetoria;
+    }
+
+    public boolean isMostrarTrajetoria() {
+        return mostrarTrajetoria;
     }
 
     @Override
@@ -54,7 +65,13 @@ public class JogoBubbleShooter extends Jogo {
                 raioProjetil, 0, 0
         );
 
-        projetil.setCor(sortearCor());
+        seletorBolhas = new SeletorBolhas(
+                sortearCor(),
+                sortearCor()
+        );
+
+        projetil.setCor(seletorBolhas.getCorAtual());
+
         disparado = false;
         int raio = 15;
         int diametro = raio * 2;
@@ -87,6 +104,9 @@ public class JogoBubbleShooter extends Jogo {
             tabuleiro.atualizar();
             return;
         }
+
+        seletorBolhas.atualizar();
+
         if (disparado) {
             for (int i = 0; i < 4; i++) {
                 projetil.mover();
@@ -103,14 +123,17 @@ public class JogoBubbleShooter extends Jogo {
                 }
             }
         }
+        tabuleiro.atualizar();
         verificarDerrota();
     }
 
     private void disparar() {
 
-        if (disparado || estado != Estado.JOGANDO) {
+        if (disparado || estado != Estado.JOGANDO || seletorBolhas.isTrocando()) {
             return;
         }
+
+        projetil.setCor(seletorBolhas.getCorAtual());
 
         double angulo = mira.getAngulo();
         double velX = VELOCIDADE_PROJETIL * Math.cos(angulo);
@@ -127,13 +150,16 @@ public class JogoBubbleShooter extends Jogo {
         double centroY = getAltura() - 45.0;
         double raio = 15;
 
+        seletorBolhas.avancarBolhas(sortearCor());
+
         projetil = new Projetil(
                 centroX - raio,
                 centroY - raio,
                 raio, 0, 0
         );
 
-        projetil.setCor(sortearCor());
+        projetil.setCor(seletorBolhas.getCorAtual());
+
         disparado = false;
     }
 
@@ -162,10 +188,33 @@ public class JogoBubbleShooter extends Jogo {
     @Override
     public void desenhar(GraphicsContext gc) {
         tabuleiro.desenhar(gc);
+
+        if (mostrarTrajetoria && !disparado
+                && estado == Estado.JOGANDO) {
+
+            mira.desenharTrajetoria(
+                    gc,
+                    projetil.getRaio(),
+                    tabuleiro.getBolhas(),
+                    getLargura(),
+                    getAltura()
+            );
+        }
+
         gc.setStroke(Color.RED);
         gc.setLineWidth(3);
         gc.strokeLine(0, linhaDerrota, getLargura(), linhaDerrota);
-        projetil.desenhar(gc);
+
+        if (!disparado) {
+            seletorBolhas.desenhar(
+                    gc,
+                    getLargura() / 2.0,
+                    getAltura() - 45.0
+            );
+        } else {
+            projetil.desenhar(gc);
+        }
+
         mira.desenhar(gc);
     }
 
@@ -181,8 +230,28 @@ public class JogoBubbleShooter extends Jogo {
 
     @Override
     public void mousePressionado(MouseEvent e) {
-        if (e.getButton() == MouseButton.PRIMARY) {
-            disparar();
+
+        if (e.getButton() != MouseButton.PRIMARY) {
+            return;
         }
+
+        double centroX = getLargura() / 2.0;
+        double centroY = getAltura() - 45.0;
+
+        if (!disparado && seletorBolhas.clicouNasBolhas(
+                e.getX(),
+                e.getY(),
+                centroX,
+                centroY
+        )) {
+
+            if (!seletorBolhas.isTrocando()) {
+                seletorBolhas.trocarBolhas();
+            }
+
+            return;
+        }
+
+        disparar();
     }
 }

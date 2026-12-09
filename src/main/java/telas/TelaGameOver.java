@@ -4,10 +4,8 @@ import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.paint.Color;
-import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
 
 public class TelaGameOver {
 
@@ -18,28 +16,33 @@ public class TelaGameOver {
     }
 
     public Scene criarCena(int largura, int altura, int pontuacao) {
-        VBox layout = new VBox(20);
-        layout.setAlignment(Pos.CENTER);
+        StackPane fundo = new StackPane();
+        fundo.getStyleClass().add("fundo-derrota");
+
+        VBox cartao = new VBox(22);
+        cartao.setAlignment(Pos.CENTER);
+        cartao.setMaxSize(460, 360);
+        cartao.getStyleClass().add("painel-vidro");
 
         Label titulo = new Label("GAME OVER");
-        titulo.setFont(Font.font("Arial", FontWeight.BOLD, 50));
-        titulo.setTextFill(Color.RED);
+        titulo.getStyleClass().add("titulo-derrota");
 
         Label lblPontuacao = new Label("Pontuação: " + pontuacao);
-        lblPontuacao.setFont(Font.font("Arial", 24));
+        lblPontuacao.getStyleClass().add("texto-destaque");
 
         Button btnJogar = new Button("Selecionar Fase");
-        btnJogar.setPrefSize(250, 50);
-        btnJogar.setFont(Font.font("Arial", 20));
+        btnJogar.setPrefSize(240, 50);
+        btnJogar.getStyleClass().add("botao-oceano");
         btnJogar.setOnAction(e -> gerenciador.mostrarTelaFases());
 
         Button btnMenu = new Button("Menu Principal");
-        btnMenu.setPrefSize(250, 50);
-        btnMenu.setFont(Font.font("Arial", 20));
+        btnMenu.setPrefSize(240, 48);
+        btnMenu.getStyleClass().add("botao-secundario");
         btnMenu.setOnAction(e -> gerenciador.mostrarMenu());
 
-        layout.getChildren().addAll(titulo, lblPontuacao, btnJogar, btnMenu);
+        cartao.getChildren().addAll(titulo, lblPontuacao, btnJogar, btnMenu);
+        fundo.getChildren().add(cartao);
 
-        return new Scene(layout, largura, altura);
+        return new Scene(fundo, largura, altura);
     }
 }

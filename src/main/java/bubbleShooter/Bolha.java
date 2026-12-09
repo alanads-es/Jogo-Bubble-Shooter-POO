@@ -2,6 +2,9 @@ package bubbleShooter;
 
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
+import javafx.scene.paint.CycleMethod;
+import javafx.scene.paint.RadialGradient;
+import javafx.scene.paint.Stop;
 
 public class Bolha {
 
@@ -59,7 +62,6 @@ public class Bolha {
                 delayEstouro--;
             } else {
                 raio -= 2.0;
-
                 x += 1.0;
                 y += 1.0;
 
@@ -74,6 +76,7 @@ public class Bolha {
             desenharForma(gc, x, y, raio, cor);
         }
     }
+
     public static void desenharForma(
             GraphicsContext gc,
             double x,
@@ -83,11 +86,32 @@ public class Bolha {
 
         double diametro = raio * 2;
 
-        gc.setFill(cor);
+        // Gradiente radial para dar volume e brilho de bolha
+        RadialGradient gradiente = new RadialGradient(
+                -45, 0.45,
+                0.35, 0.35,
+                0.65, true,
+                CycleMethod.NO_CYCLE,
+                new Stop(0.0, cor.interpolate(Color.WHITE, 0.75)),
+                new Stop(0.5, cor),
+                new Stop(1.0, cor.darker().darker())
+        );
+
+        gc.setFill(gradiente);
         gc.fillOval(x, y, diametro, diametro);
 
-        gc.setStroke(Color.BLACK);
-        gc.setLineWidth(1.5);
+        // Reflexo especular no canto superior esquerdo
+        gc.setFill(Color.rgb(255, 255, 255, 0.55));
+        gc.fillOval(
+                x + diametro * 0.22,
+                y + diametro * 0.18,
+                diametro * 0.26,
+                diametro * 0.16
+        );
+
+        // Contorno suave harmonizado com a cor da bolha
+        gc.setStroke(cor.darker().darker());
+        gc.setLineWidth(1.2);
         gc.strokeOval(x, y, diametro, diametro);
     }
 

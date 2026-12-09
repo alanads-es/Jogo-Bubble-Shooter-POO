@@ -41,15 +41,23 @@ public class Mira {
     }
 
     public void desenhar(GraphicsContext gc) {
-        int tamanho = 60;
+        // Base decorativa do lançador ao redor da bolha
+        gc.setFill(Color.rgb(2, 62, 138, 0.55));
+        gc.fillOval(x - 24, y - 24, 48, 48);
+
+        gc.setStroke(Color.rgb(144, 224, 239, 0.75));
+        gc.setLineWidth(2);
+        gc.strokeOval(x - 24, y - 24, 48, 48);
+
+        // Seta de mira luminosa
+        int tamanho = 62;
         int tamanhoPonta = 12;
 
         double fimX = x + tamanho * Math.cos(angulo);
         double fimY = y + tamanho * Math.sin(angulo);
 
-        gc.setStroke(Color.BLUE);
-        gc.setLineWidth(3);
-
+        gc.setStroke(Color.rgb(144, 224, 239, 0.95));
+        gc.setLineWidth(3.5);
         gc.strokeLine(x, y, fimX, fimY);
 
         double anguloEsquerda = angulo + Math.toRadians(150);
@@ -83,7 +91,7 @@ public class Mira {
         double pontaX = px;
         double pontaY = py;
 
-        gc.setFill(Color.DARKGRAY);
+        gc.setFill(Color.rgb(202, 240, 248, 0.75));
 
         for (int i = 0; i < 3000; i++) {
 
@@ -118,7 +126,6 @@ public class Mira {
                 double dy = proximoY - bolhaY;
 
                 double distancia = Math.sqrt(dx * dx + dy * dy);
-
                 double distanciaMinima = raioProjetil + bolha.getRaio();
 
                 if (distancia <= distanciaMinima) {
@@ -144,8 +151,8 @@ public class Mira {
             pontaX = px;
             pontaY = py;
 
-            if (distanciaPonto >= 12) {
-                gc.fillOval(px - 2, py - 2, 4, 4);
+            if (distanciaPonto >= 14) {
+                gc.fillOval(px - 2.5, py - 2.5, 5, 5);
                 distanciaPonto = 0;
             }
         }
@@ -153,7 +160,7 @@ public class Mira {
         double anguloSeta = Math.atan2(direcaoY, direcaoX);
         double tamanhoPonta = 10;
 
-        gc.setStroke(Color.DARKGRAY);
+        gc.setStroke(Color.rgb(202, 240, 248, 0.85));
         gc.setLineWidth(2);
 
         double esquerda = anguloSeta + Math.toRadians(150);
@@ -171,7 +178,6 @@ public class Mira {
                 pontaY + tamanhoPonta * Math.sin(direita)
         );
     }
-
 
     public double getAngulo() {
         return angulo;

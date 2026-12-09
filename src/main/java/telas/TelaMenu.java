@@ -4,9 +4,9 @@ import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
 
 public class TelaMenu {
 
@@ -17,26 +17,34 @@ public class TelaMenu {
     }
 
     public Scene criarCena(int largura, int altura) {
-        VBox layoutMenu = new VBox(20);
-        layoutMenu.setAlignment(Pos.CENTER);
+        StackPane fundo = new StackPane();
+        fundo.getStyleClass().add("fundo-oceano");
+
+        VBox cartao = new VBox(22);
+        cartao.setAlignment(Pos.CENTER);
+        cartao.setMaxSize(580, 380);
+        cartao.getStyleClass().add("painel-vidro");
 
         Label titulo = new Label("BUBBLE SHOOTER");
-        titulo.setFont(Font.font("Arial", FontWeight.BOLD, 40));
+        titulo.getStyleClass().add("titulo-principal");
+        titulo.setMinWidth(Region.USE_PREF_SIZE);
+
+        Label subtitulo = new Label("Aventura nas Profundezas");
+        subtitulo.getStyleClass().add("subtitulo");
 
         Button btnJogar = new Button("Jogar");
-        btnJogar.setPrefSize(200, 50);
-        btnJogar.setFont(Font.font("Arial", 20));
-
+        btnJogar.setPrefSize(230, 52);
+        btnJogar.getStyleClass().add("botao-sucesso");
         btnJogar.setOnAction(e -> gerenciador.mostrarTelaFases());
 
         Button btnSair = new Button("Sair");
-        btnSair.setPrefSize(200, 50);
-        btnSair.setFont(Font.font("Arial", 20));
-
+        btnSair.setPrefSize(230, 52);
+        btnSair.getStyleClass().add("botao-perigo");
         btnSair.setOnAction(e -> System.exit(0));
 
-        layoutMenu.getChildren().addAll(titulo, btnJogar, btnSair);
+        cartao.getChildren().addAll(titulo, subtitulo, btnJogar, btnSair);
+        fundo.getChildren().add(cartao);
 
-        return new Scene(layoutMenu, largura, altura);
+        return new Scene(fundo, largura, altura);
     }
 }

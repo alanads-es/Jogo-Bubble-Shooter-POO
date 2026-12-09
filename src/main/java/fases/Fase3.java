@@ -10,6 +10,11 @@ public class Fase3 implements Fase {
     }
 
     @Override
+    public String getCaminhoImagemFundo() {
+        return "/imagens/bg_fase3.png";
+    }
+
+    @Override
     public void montarTabuleiro(
             Tabuleiro tabuleiro,
             int larguraTela) {

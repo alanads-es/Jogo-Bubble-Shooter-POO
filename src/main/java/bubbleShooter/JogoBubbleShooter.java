@@ -6,7 +6,7 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.paint.Color;
-import java.util.Random;
+
 
 public class JogoBubbleShooter extends Jogo {
 
@@ -24,14 +24,8 @@ public class JogoBubbleShooter extends Jogo {
 
     private boolean mostrarTrajetoria = true;
 
-    private static final Color[] CORES = {
-            Color.RED, Color.YELLOW, Color.BLUE, Color.GREEN, Color.MAGENTA
-    };
-
-    private final Random random = new Random();
-
     private Color sortearCor() {
-        return CORES[random.nextInt(CORES.length)];
+        return PaletaCores.sortearCor();
     }
 
     public JogoBubbleShooter(Fase fase) {
@@ -73,44 +67,32 @@ public class JogoBubbleShooter extends Jogo {
         projetil.setCor(seletorBolhas.getCorAtual());
 
         disparado = false;
-        int raio = 15;
-        int diametro = raio * 2;
-
         tabuleiro = new Tabuleiro();
 
-        int quantidadeColunas = (int) Math.ceil((double) largura / diametro);
-
-        double espacamento = quantidadeColunas > 1
-                ? (largura - diametro) / (double) (quantidadeColunas - 1)
-                : diametro;
-
-        for (int linha = 0; linha < 5; linha++) {
-            for (int coluna = 0; coluna < quantidadeColunas; coluna++) {
-                double x = coluna * espacamento;
-                double y = linha * diametro;
-
-                Bolha bolha = new Bolha(x, y, raio, 0, 0);
-                bolha.setCor(sortearCor());
-                tabuleiro.adicionarBolha(bolha);
-            }
-        }
-
-        tabuleiro.testarVizinhos();
+        faseAtual.montarTabuleiro(tabuleiro, largura);
     }
+
 
     @Override
     public void atualizar() {
+
         if (estado != Estado.JOGANDO) {
-            tabuleiro.atualizar();
             return;
         }
 
         seletorBolhas.atualizar();
 
         if (disparado) {
+
             for (int i = 0; i < 4; i++) {
+
                 projetil.mover();
-                boolean saiuPorBaixo = projetil.tratarBordas(getLargura(), getAltura());
+
+                boolean saiuPorBaixo =
+                        projetil.tratarBordas(
+                                getLargura(),
+                                getAltura()
+                        );
 
                 if (saiuPorBaixo) {
                     reiniciarProjetil();
@@ -123,9 +105,19 @@ public class JogoBubbleShooter extends Jogo {
                 }
             }
         }
+
         tabuleiro.atualizar();
+
+        // Verifica se todas as bolhas foram eliminadas.
+        if (tabuleiro.getBolhas().isEmpty()) {
+
+            estado = Estado.VITORIA;
+            return;
+        }
+
         verificarDerrota();
     }
+
 
     private void disparar() {
 
@@ -180,10 +172,17 @@ public class JogoBubbleShooter extends Jogo {
         }
     }
 
+
     @Override
     public boolean isGameOver() {
         return estado == Estado.DERROTA;
     }
+
+    @Override
+    public boolean isVitoria() {
+        return estado == Estado.VITORIA;
+    }
+
 
     @Override
     public void desenhar(GraphicsContext gc) {

@@ -29,6 +29,10 @@ public abstract class Jogo {
 
     public abstract boolean isGameOver();
 
+    public boolean isVitoria() {
+        return false;
+    }
+
     public void teclaPressionada(KeyEvent e) {}
     public void teclaLiberada(KeyEvent e) {}
     public void mousePressionado(MouseEvent e) {}

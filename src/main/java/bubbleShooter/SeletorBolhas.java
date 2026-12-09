@@ -1,4 +1,3 @@
-
 package bubbleShooter;
 
 import javafx.scene.canvas.GraphicsContext;

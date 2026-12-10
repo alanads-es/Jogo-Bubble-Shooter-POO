@@ -1,6 +1,7 @@
 package bubbleShooter;
 
 import javafx.scene.canvas.GraphicsContext;
+
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
@@ -8,28 +9,30 @@ import java.util.Queue;
 
 public class Tabuleiro {
 
-    // Dimensões da grade
     private final int numeroLinhas = 24;
     private final int numeroColunas = 26;
 
-    // Matriz que armazena as bolhas
     private final Bolha[][] grade;
 
-    // Configurações visuais
     private double origemX;
     private double inicioY;
     private double raioPadrao;
     private double passoX;
     private double passoY;
 
-    // Controla a alternância das fileiras hexagonais
     private int deslocamentoParidade = 0;
+
+    // Dados do desenho original da fase.
+    private String[] desenhoCompleto;
+    private int colunaInicial;
+
+    // Controle das três etapas de entrada.
+    private int descidasProgressivas = 0;
 
     public Tabuleiro() {
         grade = new Bolha[numeroLinhas][numeroColunas];
     }
 
-    // Configura o posicionamento das bolhas na tela
     public void configurarGrade(
             int larguraTela,
             int raio,
@@ -48,20 +51,16 @@ public class Tabuleiro {
         origemX = (larguraTela - larguraDesenho) / 2.0;
     }
 
-    // Calcula a posição horizontal de uma célula
     private double calcularX(int linha, int coluna) {
-
         return origemX
                 + coluna * passoX
                 + ((linha + deslocamentoParidade) % 2) * raioPadrao;
     }
 
-    // Calcula a posição vertical de uma célula
     private double calcularY(int linha) {
         return inicioY + linha * passoY;
     }
 
-    // Adiciona uma bolha em uma posição específica
     public void adicionarBolha(
             int linha,
             int coluna,
@@ -88,16 +87,13 @@ public class Tabuleiro {
     }
 
     private boolean posicaoValida(int linha, int coluna) {
-
         return linha >= 0
                 && linha < numeroLinhas
                 && coluna >= 0
                 && coluna < numeroColunas;
     }
 
-    // Recupera uma bolha da matriz
     public Bolha getBolha(int linha, int coluna) {
-
         if (!posicaoValida(linha, coluna)) {
             return null;
         }
@@ -113,10 +109,222 @@ public class Tabuleiro {
         return numeroColunas;
     }
 
-    // Desenha todas as bolhas
+    // configuração do desenho para ser exibido
+    public void configurarDesenhoProgressivo(
+            String[] desenho,
+            int larguraTela,
+            int raio,
+            double inicioY) {
+
+        configurarGrade(larguraTela, raio, inicioY);
+
+        desenhoCompleto = desenho.clone();
+        descidasProgressivas = 0;
+
+        int larguraDesenho = 0;
+
+        for (String linha : desenhoCompleto) {
+            larguraDesenho = Math.max(
+                    larguraDesenho,
+                    linha.length()
+            );
+        }
+
+        colunaInicial =
+                (numeroColunas - larguraDesenho) / 2;
+
+        //divide o desenho
+
+        int limiteInicial = limiteEtapa(3);
+
+        int linhaDestino = 0;
+
+        for (int i = limiteInicial;
+             i < desenhoCompleto.length;
+             i++) {
+
+            adicionarLinhaDoDesenho(
+                    desenhoCompleto[i],
+                    linhaDestino
+            );
+
+            linhaDestino++;
+        }
+    }
+
+    private int limiteEtapa(int etapa) {
+        return (desenhoCompleto.length * etapa) / 4;
+    }
+
+    private void adicionarLinhaDoDesenho(
+            String desenho,
+            int linhaDestino) {
+
+        if (linhaDestino < 0 || linhaDestino >= numeroLinhas) {
+            return;
+        }
+
+        for (int coluna = 0;
+             coluna < desenho.length();
+             coluna++) {
+
+            if (desenho.charAt(coluna) == '1') {
+
+                int colunaDestino = coluna + colunaInicial;
+
+                if (!posicaoValida(linhaDestino, colunaDestino)) {
+                    continue;
+                }
+
+                if (grade[linhaDestino][colunaDestino] != null) {
+                    continue;
+                }
+
+                Bolha bolha = new Bolha(
+                        0,
+                        0,
+                        (int) raioPadrao,
+                        0,
+                        0
+                );
+
+                bolha.setCor(PaletaCores.sortearCor());
+
+                adicionarBolha(
+                        linhaDestino,
+                        colunaDestino,
+                        bolha
+                );
+            }
+        }
+    }
+
+    //descida
+    public boolean descerBolhas() {
+
+        if (desenhoCompleto == null
+                || descidasProgressivas >= 3) {
+            return false;
+        }
+
+        // descobre qual parte do desenho entra
+
+        int limiteSuperior =
+                limiteEtapa(2 - descidasProgressivas);
+
+        int limiteInferior =
+                limiteEtapa(3 - descidasProgressivas);
+
+        int quantidadeLinhasNovas =
+                limiteInferior - limiteSuperior;
+
+        if (quantidadeLinhasNovas <= 0) {
+            return false;
+        }
+
+        // Verifica se há espaço para deslocar a formação.
+        for (int linha = numeroLinhas - quantidadeLinhasNovas;
+             linha < numeroLinhas;
+             linha++) {
+
+            for (int coluna = 0;
+                 coluna < numeroColunas;
+                 coluna++) {
+
+                if (grade[linha][coluna] != null) {
+                    return false;
+                }
+            }
+        }
+
+        // Desloca as bolhas existentes para baixo.
+        for (int linha = numeroLinhas - 1;
+             linha >= quantidadeLinhasNovas;
+             linha--) {
+
+            for (int coluna = 0;
+                 coluna < numeroColunas;
+                 coluna++) {
+
+                grade[linha][coluna] =
+                        grade[linha - quantidadeLinhasNovas][coluna];
+            }
+        }
+
+        // Libera as linhas superiores.
+        for (int linha = 0;
+             linha < quantidadeLinhasNovas;
+             linha++) {
+
+            for (int coluna = 0;
+                 coluna < numeroColunas;
+                 coluna++) {
+
+                grade[linha][coluna] = null;
+            }
+        }
+
+        // Atualiza a paridade da grade hexagonal.
+        deslocamentoParidade =
+                (deslocamentoParidade + quantidadeLinhasNovas) % 2;
+
+        // Atualiza a posição visual das bolhas existentes.
+        atualizarPosicoes();
+
+        // Insere as novas linhas do desenho original.
+        int linhaDestino = 0;
+
+        for (int i = limiteSuperior;
+             i < limiteInferior;
+             i++) {
+
+            adicionarLinhaDoDesenho(
+                    desenhoCompleto[i],
+                    linhaDestino
+            );
+
+            linhaDestino++;
+        }
+
+        descidasProgressivas++;
+
+        return true;
+    }
+
+    private void atualizarPosicoes() {
+
+        for (int linha = 0;
+             linha < numeroLinhas;
+             linha++) {
+
+            for (int coluna = 0;
+                 coluna < numeroColunas;
+                 coluna++) {
+
+                Bolha bolha = grade[linha][coluna];
+
+                if (bolha != null) {
+
+                    bolha.setX(calcularX(linha, coluna));
+                    bolha.setY(calcularY(linha));
+
+                    bolha.setVelX(0);
+                    bolha.setVelY(0);
+                }
+            }
+        }
+    }
+
+    public int getDescidasProgressivas() {
+        return descidasProgressivas;
+    }
+
+    //desenho e atualização
     public void desenhar(GraphicsContext gc) {
 
-        for (int linha = 0; linha < numeroLinhas; linha++) {
+        for (int linha = 0;
+             linha < numeroLinhas;
+             linha++) {
 
             for (int coluna = 0;
                  coluna < numeroColunas;
@@ -131,13 +339,13 @@ public class Tabuleiro {
         }
     }
 
-    // Atualiza as bolhas e remove as que terminaram de estourar
     public void atualizar() {
 
         boolean algumaBolhaFoiRemovida = false;
 
-        // Remove bolhas que terminaram de estourar
-        for (int linha = 0; linha < numeroLinhas; linha++) {
+        for (int linha = 0;
+             linha < numeroLinhas;
+             linha++) {
 
             for (int coluna = 0;
                  coluna < numeroColunas;
@@ -146,41 +354,34 @@ public class Tabuleiro {
                 Bolha bolha = grade[linha][coluna];
 
                 if (bolha != null && bolha.isMorta()) {
-
                     grade[linha][coluna] = null;
                     algumaBolhaFoiRemovida = true;
                 }
             }
         }
 
-        // Verifica bolhas desconectadas do topo
         if (algumaBolhaFoiRemovida) {
             removerBolhasDesconectadasDoTopo();
         }
     }
 
-    // Verifica se o projétil atingiu alguma bolha ou o teto
+    //encaixe do projetil
     public boolean encaixarProjetil(Bolha projetil) {
 
         double centroX = projetil.getX() + projetil.getRaio();
         double centroY = projetil.getY() + projetil.getRaio();
 
-        // Verifica se o projétil alcançou o teto
+        // O teto não encaixa o projétil.
         if (projetil.getY() <= inicioY) {
-
-            int melhorColuna = encontrarColunaMaisProxima(centroX);
-
-            if (grade[0][melhorColuna] == null) {
-                encaixarNaPosicao(projetil, 0, melhorColuna);
-                return true;
-            }
+            return false;
         }
 
         Bolha atingida = null;
         double menorDistancia = Double.MAX_VALUE;
 
-        // Procura a bolha atingida pelo projétil
-        for (int linha = 0; linha < numeroLinhas; linha++) {
+        for (int linha = 0;
+             linha < numeroLinhas;
+             linha++) {
 
             for (int coluna = 0;
                  coluna < numeroColunas;
@@ -216,14 +417,12 @@ public class Tabuleiro {
             return false;
         }
 
-        // Descobre a posição da bolha atingida
         int[] posicaoAtingida = encontrarPosicao(atingida);
 
         if (posicaoAtingida == null) {
             return false;
         }
 
-        // Procura a célula vazia mais próxima
         int[] melhorPosicao = encontrarVizinhoLivre(
                 posicaoAtingida[0],
                 posicaoAtingida[1],
@@ -244,10 +443,11 @@ public class Tabuleiro {
         return true;
     }
 
-    // Encontra a posição de uma bolha dentro da matriz
     private int[] encontrarPosicao(Bolha bolha) {
 
-        for (int linha = 0; linha < numeroLinhas; linha++) {
+        for (int linha = 0;
+             linha < numeroLinhas;
+             linha++) {
 
             for (int coluna = 0;
                  coluna < numeroColunas;
@@ -262,32 +462,6 @@ public class Tabuleiro {
         return null;
     }
 
-    // Encontra a coluna mais próxima do centro do projétil
-    private int encontrarColunaMaisProxima(double x) {
-
-        int melhorColuna = 0;
-        double menorDistancia = Double.MAX_VALUE;
-
-        for (int coluna = 0;
-             coluna < numeroColunas;
-             coluna++) {
-
-            double centroCelula =
-                    calcularX(0, coluna) + raioPadrao;
-
-            double distancia =
-                    Math.abs(x - centroCelula);
-
-            if (distancia < menorDistancia) {
-                menorDistancia = distancia;
-                melhorColuna = coluna;
-            }
-        }
-
-        return melhorColuna;
-    }
-
-    // Encontra o espaço vazio mais próximo da colisão
     private int[] encontrarVizinhoLivre(
             int linha,
             int coluna,
@@ -324,20 +498,14 @@ public class Tabuleiro {
             );
 
             if (distancia < menorDistancia) {
-
                 menorDistancia = distancia;
-
-                melhorPosicao = new int[]{
-                        novaLinha,
-                        novaColuna
-                };
+                melhorPosicao = new int[]{novaLinha, novaColuna};
             }
         }
 
         return melhorPosicao;
     }
 
-    // Posiciona o projétil na célula escolhida
     private void encaixarNaPosicao(
             Bolha projetil,
             int linha,
@@ -351,7 +519,6 @@ public class Tabuleiro {
 
         grade[linha][coluna] = projetil;
 
-        // Procura grupos da mesma cor
         List<Bolha> grupo =
                 encontrarGrupoMesmaCor(linha, coluna);
 
@@ -360,15 +527,13 @@ public class Tabuleiro {
             int atrasoCascata = 0;
 
             for (Bolha bolha : grupo) {
-
                 bolha.iniciarEstouro(atrasoCascata);
-
                 atrasoCascata += 6;
             }
         }
     }
 
-    // Retorna as seis posições vizinhas de uma célula
+    //vizinhos e combinações
     private int[][] obterVizinhos(int linha, int coluna) {
 
         if ((linha + deslocamentoParidade) % 2 == 0) {
@@ -395,7 +560,6 @@ public class Tabuleiro {
         }
     }
 
-    // Busca em largura para encontrar bolhas da mesma cor
     private List<Bolha> encontrarGrupoMesmaCor(
             int linhaInicial,
             int colunaInicial) {
@@ -409,11 +573,7 @@ public class Tabuleiro {
 
         Bolha origem = grade[linhaInicial][colunaInicial];
 
-        fila.add(new int[]{
-                linhaInicial,
-                colunaInicial
-        });
-
+        fila.add(new int[]{linhaInicial, colunaInicial});
         visitadas[linhaInicial][colunaInicial] = true;
 
         while (!fila.isEmpty()) {
@@ -444,8 +604,7 @@ public class Tabuleiro {
                     continue;
                 }
 
-                Bolha candidata =
-                        grade[novaLinha][novaColuna];
+                Bolha candidata = grade[novaLinha][novaColuna];
 
                 if (candidata != null
                         && !candidata.isEstourando()
@@ -453,10 +612,7 @@ public class Tabuleiro {
 
                     visitadas[novaLinha][novaColuna] = true;
 
-                    fila.add(new int[]{
-                            novaLinha,
-                            novaColuna
-                    });
+                    fila.add(new int[]{novaLinha, novaColuna});
                 }
             }
         }
@@ -464,7 +620,7 @@ public class Tabuleiro {
         return grupo;
     }
 
-    // Remove as bolhas que não estão conectadas ao topo
+    //remoção de bolhas desconectadas
     private void removerBolhasDesconectadasDoTopo() {
 
         boolean[][] conectadas =
@@ -472,22 +628,47 @@ public class Tabuleiro {
 
         Queue<int[]> fila = new LinkedList<>();
 
-        // Todas as bolhas da primeira linha são pontos de conexão
+        int primeiraLinhaOcupada = -1;
+
+        for (int linha = 0;
+             linha < numeroLinhas;
+             linha++) {
+
+            for (int coluna = 0;
+                 coluna < numeroColunas;
+                 coluna++) {
+
+                Bolha bolha = grade[linha][coluna];
+
+                if (bolha != null && !bolha.isEstourando()) {
+                    primeiraLinhaOcupada = linha;
+                    break;
+                }
+            }
+
+            if (primeiraLinhaOcupada != -1) {
+                break;
+            }
+        }
+
+        if (primeiraLinhaOcupada == -1) {
+            return;
+        }
+
         for (int coluna = 0;
              coluna < numeroColunas;
              coluna++) {
 
-            Bolha bolha = grade[0][coluna];
+            Bolha bolha = grade[primeiraLinhaOcupada][coluna];
 
             if (bolha != null && !bolha.isEstourando()) {
 
-                conectadas[0][coluna] = true;
+                conectadas[primeiraLinhaOcupada][coluna] = true;
 
-                fila.add(new int[]{0, coluna});
+                fila.add(new int[]{primeiraLinhaOcupada, coluna});
             }
         }
 
-        // Percorre todas as bolhas conectadas
         while (!fila.isEmpty()) {
 
             int[] posicao = fila.poll();
@@ -508,24 +689,20 @@ public class Tabuleiro {
                     continue;
                 }
 
-                Bolha candidata =
-                        grade[novaLinha][novaColuna];
+                Bolha candidata = grade[novaLinha][novaColuna];
 
-                if (candidata != null
-                        && !candidata.isEstourando()) {
+                if (candidata != null && !candidata.isEstourando()) {
 
                     conectadas[novaLinha][novaColuna] = true;
 
-                    fila.add(new int[]{
-                            novaLinha,
-                            novaColuna
-                    });
+                    fila.add(new int[]{novaLinha, novaColuna});
                 }
             }
         }
 
-        // Remove as bolhas que não possuem conexão com o topo
-        for (int linha = 0; linha < numeroLinhas; linha++) {
+        for (int linha = 0;
+             linha < numeroLinhas;
+             linha++) {
 
             for (int coluna = 0;
                  coluna < numeroColunas;
@@ -543,13 +720,14 @@ public class Tabuleiro {
         }
     }
 
-    // Retorna uma lista com todas as bolhas existentes
-    // Mantém compatibilidade com as outras classes do projeto
+    //lista de bolhas
     public LinkedList<Bolha> getBolhas() {
 
         LinkedList<Bolha> lista = new LinkedList<>();
 
-        for (int linha = 0; linha < numeroLinhas; linha++) {
+        for (int linha = 0;
+             linha < numeroLinhas;
+             linha++) {
 
             for (int coluna = 0;
                  coluna < numeroColunas;

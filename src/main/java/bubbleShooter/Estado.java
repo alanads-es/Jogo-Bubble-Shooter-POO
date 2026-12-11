@@ -1,5 +1,5 @@
 package bubbleShooter;
 
 public enum Estado {
-    JOGANDO, VITORIA, DERROTA
+    JOGANDO, PAUSADO, VITORIA, DERROTA
 }

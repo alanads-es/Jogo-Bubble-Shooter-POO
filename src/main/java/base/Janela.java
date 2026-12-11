@@ -69,4 +69,8 @@ public class Janela {
         timer.start();
         canvas.requestFocus();
     }
+
+    public void parar() {
+        timer.stop();
+    }
 }

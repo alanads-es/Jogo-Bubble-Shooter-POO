@@ -105,22 +105,38 @@ public class GerenciadorTelas {
         Button btnTrajetoria = new Button("Trajetória: ON");
         btnTrajetoria.setPrefSize(145, 35);
         btnTrajetoria.getStyleClass().add("botao-hud");
-
         StackPane.setAlignment(btnTrajetoria, Pos.TOP_RIGHT);
         StackPane.setMargin(btnTrajetoria, new Insets(500, 15, 0, 0));
 
         btnTrajetoria.setOnAction(e -> {
             jogo.alternarTrajetoria();
-            btnTrajetoria.setText(
-                    jogo.isMostrarTrajetoria() ? "Trajetória: ON" : "Trajetória: OFF"
-            );
+            btnTrajetoria.setText(jogo.isMostrarTrajetoria() ? "Trajetória: ON" : "Trajetória: OFF");
+            janela.getCanvas().requestFocus();
         });
 
-        raiz.getChildren().add(btnTrajetoria);
+        TelaPausa[] refPausa = new TelaPausa[1];
+        Runnable alternar = () -> {
+            jogo.alternarPausa();
+            refPausa[0].setVisible(jogo.isPausado());
+            if (!jogo.isPausado()) janela.getCanvas().requestFocus();
+        };
+
+        refPausa[0] = new TelaPausa(
+                alternar,
+                () -> { janela.parar(); iniciarFase(numeroFase); },
+                () -> { janela.parar(); mostrarMenu(); }
+        );
+
+        raiz.getChildren().addAll(btnTrajetoria, refPausa[0]);
 
         Scene cenaJogo = new Scene(raiz, largura, altura);
-        aplicarEstilo(cenaJogo);
+        cenaJogo.setOnKeyPressed(e -> {
+            if (e.getCode() == javafx.scene.input.KeyCode.ESCAPE) {
+                alternar.run();
+            }
+        });
 
+        aplicarEstilo(cenaJogo);
         estagioPrincipal.setScene(cenaJogo);
         janela.iniciar();
     }

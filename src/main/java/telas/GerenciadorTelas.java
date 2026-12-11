@@ -155,4 +155,11 @@ public class GerenciadorTelas {
         aplicarEstilo(cena);
         estagioPrincipal.setScene(cena);
     }
+
+    public void mostrarAjuda() {
+        TelaAjuda telaAjuda = new TelaAjuda(this);
+        Scene cena = telaAjuda.criarCena(largura, altura);
+        aplicarEstilo(cena);
+        estagioPrincipal.setScene(cena);
+    }
 }

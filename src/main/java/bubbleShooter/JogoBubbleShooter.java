@@ -134,20 +134,34 @@ public class JogoBubbleShooter extends Jogo {
         return estado == Estado.PAUSADO;
     }
 
+    public void trocarBolhaAtual() {
+        if (estado == Estado.JOGANDO && !disparado && !seletorBolhas.isTrocando()) {
+            seletorBolhas.trocarBolhas();
+        }
+    }
+
     @Override public void mouseMovido(MouseEvent e) { mira.atualizarAngulo(e.getX(), e.getY()); }
     @Override public void mouseArrastado(MouseEvent e) { mira.atualizarAngulo(e.getX(), e.getY()); }
 
     @Override
     public void mousePressionado(MouseEvent e) {
-        if (estado != Estado.JOGANDO || e.getButton() != MouseButton.PRIMARY) return;
+        if (estado != Estado.JOGANDO) return;
+
+        if (e.getButton() == MouseButton.SECONDARY) {
+            trocarBolhaAtual();
+            return;
+        }
+
+        if (e.getButton() != MouseButton.PRIMARY) return;
 
         double centroX = getLargura() / 2.0;
         double centroY = getAltura() - 45.0;
 
         if (!disparado && seletorBolhas.clicouNasBolhas(e.getX(), e.getY(), centroX, centroY)) {
-            if (!seletorBolhas.isTrocando()) seletorBolhas.trocarBolhas();
+            trocarBolhaAtual();
             return;
         }
+
         disparar();
     }
 }

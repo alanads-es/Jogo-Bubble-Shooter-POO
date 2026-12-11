@@ -6,32 +6,77 @@ import bubbleShooter.Tabuleiro;
 
 public class MontadorFase {
 
-    public static void montar(Tabuleiro tabuleiro, int larguraTela, String[] desenho, int raio, double inicioY) {
+    public static void montar(
+            Tabuleiro tabuleiro,
+            int larguraTela,
+            String[] desenho,
+            int raio,
+            double inicioY) {
+
+        // Verifica se o desenho cabe na grade
         if (desenho.length > tabuleiro.getNumeroLinhas()) {
-            throw new IllegalArgumentException("O desenho possui linhas demais.");
+            throw new IllegalArgumentException(
+                    "O desenho possui linhas demais."
+            );
         }
 
-        tabuleiro.configurarGrade(larguraTela, raio, inicioY);
+        // Configura a geometria do tabuleiro
+        tabuleiro.configurarGrade(
+                larguraTela,
+                raio,
+                inicioY
+        );
 
+        // Descobre a maior largura do desenho
         int larguraDesenho = 0;
+
         for (String linha : desenho) {
-            larguraDesenho = Math.max(larguraDesenho, linha.length());
+            larguraDesenho = Math.max(
+                    larguraDesenho,
+                    linha.length()
+            );
         }
 
-        int colunaInicial = (tabuleiro.getNumeroColunas() - larguraDesenho) / 2;
+        // Centraliza o desenho na grade
+        int colunaInicial =
+                (tabuleiro.getNumeroColunas() - larguraDesenho) / 2;
 
-        for (int linha = 0; linha < desenho.length; linha++) {
-            for (int coluna = 0; coluna < desenho[linha].length(); coluna++) {
-                if (desenho[linha].charAt(coluna) == '1') {
-                    tabuleiro.adicionarBolha(linha, coluna + colunaInicial, criarBolhaAleatoria(raio));
+        // Percorre as linhas do desenho
+        for (int linha = 0;
+             linha < desenho.length;
+             linha++) {
+
+            // Percorre as colunas
+            for (int coluna = 0;
+                 coluna < desenho[linha].length();
+                 coluna++) {
+
+                char caractere =
+                        desenho[linha].charAt(coluna);
+
+                // 1 representa uma posição ocupada
+                if (caractere == '1') {
+
+                    Bolha bolha = new Bolha(
+                            0,
+                            0,
+                            raio,
+                            0,
+                            0
+                    );
+
+                    bolha.setCor(
+                            PaletaCores.sortearCor()
+                    );
+
+                    // Insere a bolha na posição centralizada
+                    tabuleiro.adicionarBolha(
+                            linha,
+                            coluna + colunaInicial,
+                            bolha
+                    );
                 }
             }
         }
-    }
-
-    private static Bolha criarBolhaAleatoria(int raio) {
-        Bolha bolha = new Bolha(0, 0, raio, 0, 0);
-        bolha.setCor(PaletaCores.sortearCor());
-        return bolha;
     }
 }

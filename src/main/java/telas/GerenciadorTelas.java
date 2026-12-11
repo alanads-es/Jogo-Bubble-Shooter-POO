@@ -67,6 +67,11 @@ public class GerenciadorTelas {
     }
 
     public void iniciarFase(int numeroFase) {
+        if (!ProgressoFases.isDesbloqueada(numeroFase)) {
+            mostrarTelaFases();
+            return;
+        }
+
         switch (numeroFase) {
             case 1:
                 mostrarJogo(new Fase1(), 1);

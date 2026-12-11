@@ -41,11 +41,22 @@ public class TelaFases {
         grade.add(criarBotao(5, "Desafio Final", new Fase5()), 1, 1);
 
         Button btnVoltar = new Button("Voltar ao Menu");
-        btnVoltar.setPrefSize(210, 44);
+        btnVoltar.setPrefSize(200, 44);
         btnVoltar.getStyleClass().add("botao-secundario");
         btnVoltar.setOnAction(e -> gerenciador.mostrarMenu());
 
-        layout.getChildren().addAll(titulo, subtitulo, grade, btnVoltar);
+        Button btnResetar = new Button("Resetar Progresso");
+        btnResetar.setPrefSize(200, 44);
+        btnResetar.getStyleClass().add("botao-perigo");
+        btnResetar.setOnAction(e -> {
+            ProgressoFases.resetarProgresso();
+            gerenciador.mostrarTelaFases();
+        });
+
+        javafx.scene.layout.HBox barraBotoes = new javafx.scene.layout.HBox(20, btnVoltar, btnResetar);
+        barraBotoes.setAlignment(Pos.CENTER);
+
+        layout.getChildren().addAll(titulo, subtitulo, grade, barraBotoes);
 
         return new Scene(layout, largura, altura);
     }

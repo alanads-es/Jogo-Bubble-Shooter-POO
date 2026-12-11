@@ -60,4 +60,12 @@ public class ProgressoFases {
             System.err.println("Erro ao salvar o progresso: " + e.getMessage());
         }
     }
+
+    public static void resetarProgresso() {
+        try {
+            Files.writeString(ARQUIVO, "1");
+        } catch (IOException e) {
+            System.err.println("Erro ao resetar o progresso: " + e.getMessage());
+        }
+    }
 }

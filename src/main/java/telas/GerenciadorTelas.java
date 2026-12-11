@@ -6,6 +6,7 @@ import fases.*;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.input.KeyCode;
@@ -28,7 +29,6 @@ public class GerenciadorTelas {
         this.estagioPrincipal = estagioPrincipal;
         this.cenaPrincipal = new Scene(new StackPane(), largura, altura);
 
-        // Libera a tecla ESC para a pausa e mantém F11 para alternar tela cheia
         estagioPrincipal.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);
         estagioPrincipal.setFullScreenExitHint("Pressione F11 para sair da tela cheia");
 
@@ -63,8 +63,32 @@ public class GerenciadorTelas {
         estagioPrincipal.setFullScreen(!estagioPrincipal.isFullScreen());
     }
 
+    private StackPane envolverComEscala(Parent conteudo) {
+        StackPane areaFixa = new StackPane(conteudo);
+        areaFixa.setPrefSize(largura, altura);
+        areaFixa.setMaxSize(largura, altura);
+
+        StackPane raiz = new StackPane(areaFixa);
+        raiz.getStyleClass().add("fundo-externo");
+
+        Runnable ajustarEscala = () -> {
+            double w = raiz.getWidth();
+            double h = raiz.getHeight();
+            if (w > 0 && h > 0) {
+                double escala = Math.min(w / largura, h / altura);
+                areaFixa.setScaleX(escala);
+                areaFixa.setScaleY(escala);
+            }
+        };
+
+        raiz.layoutBoundsProperty().addListener((obs, oldVal, newVal) -> ajustarEscala.run());
+        Platform.runLater(ajustarEscala);
+
+        return raiz;
+    }
+
     public void exibirTela(Tela tela) {
-        cenaPrincipal.setRoot(tela.criarLayout());
+        cenaPrincipal.setRoot(envolverComEscala(tela.criarLayout()));
         cenaPrincipal.setOnKeyPressed(e -> {
             if (e.getCode() == KeyCode.F11) {
                 alternarTelaCheia();
@@ -140,10 +164,7 @@ public class GerenciadorTelas {
         StackPane.setMargin(btnTrocar, new Insets(538, 15, 0, 0));
         btnTrocar.setOnAction(e -> jogo.trocarBolhaAtual());
 
-        // Mantém a área lógica em 800x600 para preservar a física e os cliques
         StackPane areaJogo = new StackPane(janela.getCanvas(), btnTrajetoria, btnTrocar);
-        areaJogo.setPrefSize(largura, altura);
-        areaJogo.setMaxSize(largura, altura);
 
         TelaPausa[] refPausa = new TelaPausa[1];
         Runnable alternarPausa = () -> {
@@ -166,23 +187,10 @@ public class GerenciadorTelas {
                 }
         );
 
-        StackPane raiz = new StackPane(areaJogo, refPausa[0]);
-        raiz.getStyleClass().add("fundo-oceano");
-
-        Runnable ajustarEscala = () -> {
-            double larguraAtual = raiz.getWidth();
-            double alturaAtual = raiz.getHeight();
-            if (larguraAtual > 0 && alturaAtual > 0) {
-                double escala = Math.min(larguraAtual / largura, alturaAtual / altura);
-                areaJogo.setScaleX(escala);
-                areaJogo.setScaleY(escala);
-            }
-        };
-        raiz.layoutBoundsProperty().addListener((obs, oldVal, newVal) -> ajustarEscala.run());
+        StackPane raiz = envolverComEscala(areaJogo);
+        raiz.getChildren().add(refPausa[0]);
 
         cenaPrincipal.setRoot(raiz);
-        Platform.runLater(ajustarEscala);
-
         cenaPrincipal.setOnKeyPressed(e -> {
             if (e.getCode() == KeyCode.ESCAPE) {
                 alternarPausa.run();

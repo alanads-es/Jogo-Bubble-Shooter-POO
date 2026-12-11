@@ -3,25 +3,30 @@
    ========================================= */
 
 /* --- FUNDOS DAS TELAS --- */
+/* --- FUNDOS DAS TELAS --- */
+.fundo-externo {
+    -fx-background-color: linear-gradient(to bottom, #014F86, #012A4A);
+}
+
 .fundo-oceano {
     -fx-background-color: linear-gradient(to bottom, #0288D1, #01579B);
-    /* Descomente abaixo quando adicionar sua imagem de fundo:
     -fx-background-image: url("/imagens/bg_menu.png");
-    -fx-background-size: cover;
+    -fx-background-size: 100% 100%;
     -fx-background-position: center;
-    */
 }
 
 .fundo-vitoria {
     -fx-background-color: linear-gradient(to bottom, #00897B, #004D40);
-    /* -fx-background-image: url("/imagens/bg_vitoria.png"); */
-    /* -fx-background-size: cover; */
+    -fx-background-image: url("/imagens/bg_vitoria.png");
+    -fx-background-size: 100% 100%;
+    -fx-background-position: center;
 }
 
 .fundo-derrota {
     -fx-background-color: linear-gradient(to bottom, #1A237E, #0D1117);
-    /* -fx-background-image: url("/imagens/bg_gameover.png"); */
-    /* -fx-background-size: cover; */
+    -fx-background-image: url("/imagens/bg_gameover.png");
+    -fx-background-size: 100% 100%;
+    -fx-background-position: center;
 }
 
 /* --- TEXTOS E TÍTULOS --- */

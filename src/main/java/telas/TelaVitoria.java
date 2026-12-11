@@ -7,7 +7,7 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
-public class TelaVitoria {
+public class TelaVitoria implements Tela {
 
     private final GerenciadorTelas gerenciador;
     private final int faseConcluida;
@@ -17,6 +17,7 @@ public class TelaVitoria {
         this.faseConcluida = faseConcluida;
     }
 
+    @Override
     public Scene criarCena(int largura, int altura) {
         StackPane fundo = new StackPane();
         fundo.getStyleClass().add("fundo-vitoria");

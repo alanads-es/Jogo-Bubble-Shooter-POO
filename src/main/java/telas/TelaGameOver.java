@@ -7,15 +7,18 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
-public class TelaGameOver {
+public class TelaGameOver implements Tela {
 
     private final GerenciadorTelas gerenciador;
+    private final int pontuacao;
 
-    public TelaGameOver(GerenciadorTelas gerenciador) {
+    public TelaGameOver(GerenciadorTelas gerenciador, int pontuacao) {
         this.gerenciador = gerenciador;
+        this.pontuacao = pontuacao;
     }
 
-    public Scene criarCena(int largura, int altura, int pontuacao) {
+    @Override
+    public Scene criarCena(int largura, int altura) {
         StackPane fundo = new StackPane();
         fundo.getStyleClass().add("fundo-derrota");
 

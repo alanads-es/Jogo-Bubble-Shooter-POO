@@ -8,7 +8,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
-public class TelaAjuda {
+public class TelaAjuda implements Tela{
 
     private final GerenciadorTelas gerenciador;
 
@@ -16,6 +16,7 @@ public class TelaAjuda {
         this.gerenciador = gerenciador;
     }
 
+    @Override
     public Scene criarCena(int largura, int altura) {
         StackPane fundo = new StackPane();
         fundo.getStyleClass().add("fundo-oceano");

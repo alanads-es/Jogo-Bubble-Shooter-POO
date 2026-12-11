@@ -9,7 +9,7 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 
-public class TelaFases {
+public class TelaFases implements Tela{
 
     private final GerenciadorTelas gerenciador;
 
@@ -17,6 +17,7 @@ public class TelaFases {
         this.gerenciador = gerenciador;
     }
 
+    @Override
     public Scene criarCena(int largura, int altura) {
         VBox layout = new VBox(25);
         layout.setAlignment(Pos.CENTER);

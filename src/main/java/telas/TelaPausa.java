@@ -6,7 +6,7 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
-public class TelaPausa extends StackPane {
+public class TelaPausa extends StackPane  {
 
     public TelaPausa(Runnable aoContinuar, Runnable aoReiniciar, Runnable aoMenu) {
         setStyle("-fx-background-color: rgba(0, 8, 20, 0.65);");
@@ -14,7 +14,7 @@ public class TelaPausa extends StackPane {
 
         VBox cartao = new VBox(20);
         cartao.setAlignment(Pos.CENTER);
-        cartao.setMaxSize(460, 390);
+        cartao.setMaxSize(540, 410);
         cartao.getStyleClass().add("painel-vidro");
 
         Label titulo = new Label("JOGO PAUSADO");

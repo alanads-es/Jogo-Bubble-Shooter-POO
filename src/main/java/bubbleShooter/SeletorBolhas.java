@@ -5,130 +5,89 @@ import javafx.scene.paint.Color;
 
 public class SeletorBolhas {
 
+    private static final double RAIO_ATUAL = 15.0;
+    private static final double RAIO_PROXIMA = 10.0;
+    private static final double DISTANCIA_PROXIMA = 45.0;
+    private static final double VELOCIDADE_ANIMACAO = 0.12;
+
     private Color corAtual;
-    private Color corSeguinte;
+    private Color corProxima;
+    private Color corNovaProxima;
 
     private boolean trocando = false;
-    private double progresso = 0;
+    private boolean avancando = false;
+    private double progresso = 0.0;
 
-    private static final double VELOCIDADE_TROCA = 0.08;
-
-    private static final double RAIO_ATUAL = 15;
-    private static final double RAIO_SEGUINTE = 12;
-
-    public SeletorBolhas(Color corAtual, Color corSeguinte) {
+    public SeletorBolhas(Color corAtual, Color corProxima) {
         this.corAtual = corAtual;
-        this.corSeguinte = corSeguinte;
-    }
-
-    public void avancarBolhas(Color novaCor) {
-
-        if (trocando) {
-            return;
-        }
-
-        corAtual = corSeguinte;
-        corSeguinte = novaCor;
-    }
-
-    public Color getCorAtual() {
-        return corAtual;
-    }
-
-    public Color getCorSeguinte() {
-        return corSeguinte;
-    }
-
-    public boolean trocarBolhas() {
-
-        if (trocando) {
-            return false;
-        }
-
-        trocando = true;
-        progresso = 0;
-
-        return true;
+        this.corProxima = corProxima;
     }
 
     public void atualizar() {
+        if (!trocando && !avancando) return;
 
-        if (!trocando) {
+        progresso += VELOCIDADE_ANIMACAO;
+        if (progresso >= 1.0) {
+            if (trocando) {
+                Color temp = corAtual;
+                corAtual = corProxima;
+                corProxima = temp;
+                trocando = false;
+            } else {
+                corAtual = corProxima;
+                corProxima = corNovaProxima;
+                avancando = false;
+            }
+            progresso = 0.0;
+        }
+    }
+
+    public void trocarBolhas() {
+        if (!isTrocando()) {
+            trocando = true;
+            progresso = 0.0;
+        }
+    }
+
+    public void avancarBolhas(Color novaCorProxima) {
+        this.corNovaProxima = novaCorProxima;
+        this.avancando = true;
+        this.trocando = false;
+        this.progresso = 0.0;
+    }
+
+    public boolean clicouNasBolhas(double mouseX, double mouseY, double centroX, double centroY) {
+        double distAtual = Math.hypot(mouseX - centroX, mouseY - centroY);
+        double distProxima = Math.hypot(mouseX - (centroX + DISTANCIA_PROXIMA), mouseY - centroY);
+        return distAtual <= RAIO_ATUAL + 4 || distProxima <= RAIO_PROXIMA + 5;
+    }
+
+    public void desenhar(GraphicsContext gc, double centroX, double centroY) {
+        desenhar(gc, centroX, centroY, true);
+    }
+
+    public void desenhar(GraphicsContext gc, double centroX, double centroY, boolean mostrarAtual) {
+        if (trocando) {
+            desenharTroca(gc, centroX, centroY);
             return;
         }
 
-        progresso += VELOCIDADE_TROCA;
-
-        if (progresso >= 1) {
-
-            progresso = 1;
-
-            Color temporaria = corAtual;
-            corAtual = corSeguinte;
-            corSeguinte = temporaria;
-
-            trocando = false;
+        if (avancando) {
+            desenharAvanco(gc, centroX, centroY);
+            return;
         }
-    }
 
-    public boolean isTrocando() {
-        return trocando;
-    }
-
-    public boolean clicouNasBolhas(
-            double mouseX,
-            double mouseY,
-            double centroX,
-            double centroY) {
-
-        double distanciaAtual = Math.hypot(
-                mouseX - centroX,
-                mouseY - centroY
+        // Próxima bolha (reserva) sempre visível à direita
+        Bolha.desenharForma(
+                gc,
+                centroX + DISTANCIA_PROXIMA - RAIO_PROXIMA,
+                centroY - RAIO_PROXIMA,
+                RAIO_PROXIMA,
+                corProxima
         );
 
-        double distanciaSeguinte = Math.hypot(
-                mouseX - (centroX + 55),
-                mouseY - centroY
-        );
-
-        return distanciaAtual <= 20 || distanciaSeguinte <= 17;
-    }
-
-    public void desenhar(
-            GraphicsContext gc,
-            double centroX,
-            double centroY) {
-
-        if (trocando) {
-
-            double angulo = progresso * Math.PI;
-
-            double meioX = centroX + 27.5;
-
-            double atualX = meioX - 27.5 * Math.cos(angulo);
-            double atualY = centroY - 20 * Math.sin(angulo);
-
-            double seguinteX = meioX + 27.5 * Math.cos(angulo);
-            double seguinteY = centroY + 20 * Math.sin(angulo);
-
-            Bolha.desenharForma(
-                    gc,
-                    atualX - RAIO_ATUAL,
-                    atualY - RAIO_ATUAL,
-                    RAIO_ATUAL,
-                    corAtual
-            );
-
-            Bolha.desenharForma(
-                    gc,
-                    seguinteX - RAIO_SEGUINTE,
-                    seguinteY - RAIO_SEGUINTE,
-                    RAIO_SEGUINTE,
-                    corSeguinte
-            );
-
-        } else {
-
+        // Bolha atual no centro do lançador (oculta apenas enquanto o projétil voa)
+        if (mostrarAtual) {
             Bolha.desenharForma(
                     gc,
                     centroX - RAIO_ATUAL,
@@ -136,14 +95,48 @@ public class SeletorBolhas {
                     RAIO_ATUAL,
                     corAtual
             );
+        }
+    }
 
+    private void desenharTroca(GraphicsContext gc, double centroX, double centroY) {
+        double xAtual = centroX + DISTANCIA_PROXIMA * progresso;
+        double rAtual = RAIO_ATUAL + (RAIO_PROXIMA - RAIO_ATUAL) * progresso;
+
+        double xProx = (centroX + DISTANCIA_PROXIMA) - DISTANCIA_PROXIMA * progresso;
+        double rProx = RAIO_PROXIMA + (RAIO_ATUAL - RAIO_PROXIMA) * progresso;
+
+        Bolha.desenharForma(gc, xProx - rProx, centroY - rProx, rProx, corProxima);
+        Bolha.desenharForma(gc, xAtual - rAtual, centroY - rAtual, rAtual, corAtual);
+    }
+
+    private void desenharAvanco(GraphicsContext gc, double centroX, double centroY) {
+        // 1. Nova bolha de reserva surge crescendo no espaço vazio da direita
+        double rNova = RAIO_PROXIMA * progresso;
+        if (rNova > 0) {
             Bolha.desenharForma(
                     gc,
-                    centroX + 55 - RAIO_SEGUINTE,
-                    centroY - RAIO_SEGUINTE,
-                    RAIO_SEGUINTE,
-                    corSeguinte
+                    centroX + DISTANCIA_PROXIMA - rNova,
+                    centroY - rNova,
+                    rNova,
+                    corNovaProxima
             );
         }
+
+        // 2. Antiga bolha reserva desliza para o centro e cresce até o tamanho principal
+        double xProx = (centroX + DISTANCIA_PROXIMA) - DISTANCIA_PROXIMA * progresso;
+        double rProx = RAIO_PROXIMA + (RAIO_ATUAL - RAIO_PROXIMA) * progresso;
+        Bolha.desenharForma(gc, xProx - rProx, centroY - rProx, rProx, corProxima);
+    }
+
+    public Color getCorAtual() {
+        return avancando ? corProxima : corAtual;
+    }
+
+    public Color getCorProxima() {
+        return corProxima;
+    }
+
+    public boolean isTrocando() {
+        return trocando || avancando;
     }
 }

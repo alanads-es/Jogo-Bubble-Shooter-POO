@@ -112,9 +112,10 @@ public class JogoBubbleShooter extends Jogo {
         cenario.desenharHud(gc, getLargura());
         mira.desenhar(gc);
 
-        if (!disparado) {
-            seletorBolhas.desenhar(gc, getLargura() / 2.0, getAltura() - 45.0);
-        } else {
+        // Mantém a próxima bolha visível mesmo enquanto o projétil está no ar
+        seletorBolhas.desenhar(gc, getLargura() / 2.0, getAltura() - 45.0, !disparado);
+
+        if (disparado) {
             projetil.desenhar(gc);
         }
     }

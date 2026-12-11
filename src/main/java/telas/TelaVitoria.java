@@ -10,15 +10,17 @@ public class TelaVitoria implements Tela {
 
     private final GerenciadorTelas gerenciador;
     private final int faseConcluida;
+    private final int pontuacao;
 
-    public TelaVitoria(GerenciadorTelas gerenciador, int faseConcluida) {
+    public TelaVitoria(GerenciadorTelas gerenciador, int faseConcluida, int pontuacao) {
         this.gerenciador = gerenciador;
         this.faseConcluida = faseConcluida;
+        this.pontuacao = pontuacao;
     }
 
     @Override
     public Parent criarLayout() {
-        VBox layout = new VBox(22);
+        VBox layout = new VBox(20);
         layout.setAlignment(Pos.CENTER);
         layout.getStyleClass().add("fundo-vitoria");
 
@@ -27,6 +29,9 @@ public class TelaVitoria implements Tela {
 
         Label mensagem = new Label("Parabéns! Você concluiu a Fase " + faseConcluida + "!");
         mensagem.getStyleClass().add("subtitulo");
+
+        Label lblPontuacao = new Label("Pontuação Final: " + pontuacao);
+        lblPontuacao.getStyleClass().add("subtitulo");
 
         Button btnContinuar = new Button(
                 faseConcluida == 5 ? "Finalizar Jogo" : "Próxima Fase"
@@ -46,7 +51,7 @@ public class TelaVitoria implements Tela {
         btnFases.getStyleClass().add("botao-voltar");
         btnFases.setOnAction(e -> gerenciador.mostrarTelaFases());
 
-        layout.getChildren().addAll(titulo, mensagem, btnContinuar, btnFases);
+        layout.getChildren().addAll(titulo, mensagem, lblPontuacao, btnContinuar, btnFases);
 
         return layout;
     }

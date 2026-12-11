@@ -55,19 +55,25 @@ public class CenarioJogo {
         gc.fillRect(0, linhaDerrota, largura, altura - linhaDerrota);
     }
 
-    public void desenharHud(GraphicsContext gc, int largura) {
-        // Linha limite vermelha
+    public void desenharHud(GraphicsContext gc, int largura, int pontuacao) {
         gc.setStroke(Color.TOMATO);
         gc.setLineWidth(3);
         gc.strokeLine(0, linhaDerrota, largura, linhaDerrota);
 
-        // Nome da fase atual
         gc.setFill(Color.LIGHTCYAN);
-        gc.setFont(Font.font("Quicksand", FontWeight.BOLD, 13));
-        gc.fillText("FASE ATUAL:", 20, linhaDerrota + 35);
+        gc.setFont(Font.font("Quicksand", FontWeight.BOLD, 12));
+        gc.fillText("FASE ATUAL:", 20, linhaDerrota + 28);
 
         gc.setFill(Color.WHITE);
+        gc.setFont(Font.font("Bubblegum Sans", 20));
+        gc.fillText(fase.getNome(), 20, linhaDerrota + 50);
+
+        gc.setFill(Color.LIGHTCYAN);
+        gc.setFont(Font.font("Quicksand", FontWeight.BOLD, 12));
+        gc.fillText("PONTUAÇÃO:", 20, linhaDerrota + 82);
+
+        gc.setFill(Color.GOLD);
         gc.setFont(Font.font("Bubblegum Sans", 22));
-        gc.fillText(fase.getNome(), 20, linhaDerrota + 60);
+        gc.fillText(String.valueOf(pontuacao), 20, linhaDerrota + 106);
     }
 }

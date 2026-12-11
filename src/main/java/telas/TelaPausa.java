@@ -9,7 +9,7 @@ import javafx.scene.layout.VBox;
 public class TelaPausa extends StackPane {
 
     public TelaPausa(Runnable aoContinuar, Runnable aoReiniciar, Runnable aoMenu) {
-        setStyle("-fx-background-color: rgba(1, 25, 54, 0.85);");
+        getStyleClass().add("fundo-pausa");
         setVisible(false);
 
         VBox layout = new VBox(20);

@@ -3,7 +3,6 @@
    ========================================= */
 
 /* --- FUNDOS DAS TELAS --- */
-/* --- FUNDOS DAS TELAS --- */
 .fundo-externo {
     -fx-background-color: linear-gradient(to bottom, #014F86, #012A4A);
 }
@@ -27,6 +26,10 @@
     -fx-background-image: url("/imagens/bg_gameover.png");
     -fx-background-size: 100% 100%;
     -fx-background-position: center;
+}
+
+.fundo-pausa {
+    -fx-background-color: rgba(1, 25, 54, 0.85);
 }
 
 /* --- TEXTOS E TÍTULOS --- */

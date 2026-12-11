@@ -1,5 +1,6 @@
 package telas;
 
+import base.AlertaErro;
 import base.Janela;
 import bubbleShooter.JogoBubbleShooter;
 import fases.*;
@@ -44,11 +45,17 @@ public class GerenciadorTelas {
 
     private void carregarFonte(String caminho) {
         try (InputStream is = getClass().getResourceAsStream(caminho)) {
-            if (is != null) {
-                Font.loadFont(is, 20);
+            if (is == null || Font.loadFont(is, 20) == null) {
+                AlertaErro.exibir(
+                        "Aviso de Recurso",
+                        "Não foi possível carregar a fonte " + caminho + ". Uma fonte padrão será usada."
+                );
             }
         } catch (Exception e) {
-            System.err.println("Erro ao carregar fonte " + caminho + ": " + e.getMessage());
+            AlertaErro.exibir(
+                    "Aviso de Recurso",
+                    "Falha ao ler a fonte " + caminho + ". Uma fonte padrão será usada."
+            );
         }
     }
 
@@ -56,6 +63,11 @@ public class GerenciadorTelas {
         URL urlCss = getClass().getResource("/estilos/estilo.css");
         if (urlCss != null) {
             cena.getStylesheets().add(urlCss.toExternalForm());
+        } else {
+            AlertaErro.exibir(
+                    "Aviso de Estilo",
+                    "Não foi possível carregar a folha de estilos estilo.css."
+            );
         }
     }
 
@@ -108,9 +120,9 @@ public class GerenciadorTelas {
         exibirTela(new TelaAjuda(this));
     }
 
-    public void mostrarVitoria(int numeroFase) {
-        ProgressoFases.concluirFase(numeroFase);
-        exibirTela(new TelaVitoria(this, numeroFase));
+    public void mostrarVitoria(int numeroFase, int pontuacao) {
+        ProgressoFases.concluirFase(numeroFase, pontuacao);
+        exibirTela(new TelaVitoria(this, numeroFase, pontuacao));
     }
 
     public void mostrarGameOver(int pontuacao) {
@@ -140,8 +152,12 @@ public class GerenciadorTelas {
                 jogo,
                 largura,
                 altura,
-                () -> mostrarGameOver(0),
-                () -> mostrarVitoria(numeroFase)
+                () -> {
+                    int pontos = jogo.getPontuacao();
+                    ProgressoFases.registrarPontuacao(numeroFase, pontos);
+                    mostrarGameOver(pontos);
+                },
+                () -> mostrarVitoria(numeroFase, jogo.getPontuacao())
         );
 
         Button btnTrajetoria = new Button("Trajetória: ON");

@@ -28,7 +28,7 @@ public class TelaFases implements Tela {
         Label titulo = new Label("SELECIONE A FASE");
         titulo.getStyleClass().add("titulo");
 
-        Label subtitulo = new Label("Complete uma fase para desbloquear a próxima!");
+        Label subtitulo = new Label("Pontuação Total: " + ProgressoFases.getPontuacaoTotal());
         subtitulo.getStyleClass().add("subtitulo");
 
         GridPane grade = new GridPane();
@@ -67,11 +67,11 @@ public class TelaFases implements Tela {
         boolean desbloqueada = ProgressoFases.isDesbloqueada(numero);
 
         String texto = desbloqueada
-                ? "FASE " + numero + "\n" + nome
+                ? "FASE " + numero + "\n" + nome + "\nRecorde: " + ProgressoFases.getRecordeFase(numero)
                 : "FASE " + numero + "\n(Bloqueada)";
 
         Button botao = new Button(texto);
-        botao.setPrefSize(190, 95);
+        botao.setPrefSize(190, 105);
         botao.setWrapText(true);
         botao.getStyleClass().add("botao-fase");
 

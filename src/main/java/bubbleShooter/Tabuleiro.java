@@ -11,9 +11,11 @@ public class Tabuleiro {
     private final int numeroColunas = 26;
     private final Bolha[][] grade = new Bolha[numeroLinhas][numeroColunas];
     private final List<Bolha> bolhasCaindo = new ArrayList<>();
+    private final Pontuacao pontuacao = new Pontuacao();
 
     private double origemX, inicioY, raioPadrao, passoX, passoY;
     private int deslocamentoParidade = 0;
+
 
     public void configurarGrade(int larguraTela, int raio, double inicioY) {
         this.raioPadrao = raio;
@@ -49,6 +51,7 @@ public class Tabuleiro {
             grade[linha][coluna] = null;
             bolha.setVelY(2.0);
             bolhasCaindo.add(bolha);
+            pontuacao.registrarQueda(1);
         }
     }
 
@@ -189,12 +192,17 @@ public class Tabuleiro {
 
         List<Bolha> grupo = BuscadorConexoes.buscarGrupoMesmaCor(this, linha, coluna);
         if (grupo.size() >= 3) {
+            pontuacao.registrarEstouro(grupo.size());
             int atraso = 0;
             for (Bolha b : grupo) {
                 b.iniciarEstouro(atraso);
                 atraso += 6;
             }
         }
+    }
+
+    public int getPontuacao() {
+        return pontuacao.getPontos();
     }
 
     public int[][] obterVizinhos(int linha, int coluna) {

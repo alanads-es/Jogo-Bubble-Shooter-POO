@@ -61,7 +61,10 @@ public class JogoBubbleShooter extends Jogo {
             estado = Estado.VITORIA;
             return;
         }
-        verificarDerrota();
+
+        if (tabuleiro.ultrapassouLinhaDerrota(linhaDerrota)) {
+            estado = Estado.DERROTA;
+        }
     }
 
     private void atualizarProjetil() {
@@ -113,13 +116,8 @@ public class JogoBubbleShooter extends Jogo {
         disparado = true;
     }
 
-    private void verificarDerrota() {
-        for (Bolha bolha : tabuleiro.getBolhas()) {
-            if (!bolha.isEstourando() && bolha.getY() + 2 * bolha.getRaio() >= linhaDerrota) {
-                estado = Estado.DERROTA;
-                break;
-            }
-        }
+    public int getPontuacao() {
+        return tabuleiro.getPontuacao();
     }
 
     @Override
@@ -131,7 +129,7 @@ public class JogoBubbleShooter extends Jogo {
             mira.desenharTrajetoria(gc, projetil.getRaio(), tabuleiro.getBolhas(), getLargura(), getAltura());
         }
 
-        cenario.desenharHud(gc, getLargura());
+        cenario.desenharHud(gc, getLargura(), tabuleiro.getPontuacao());
         mira.desenhar(gc);
 
         seletorBolhas.desenhar(gc, getLargura() / 2.0, getAltura() - 45.0, !disparado);

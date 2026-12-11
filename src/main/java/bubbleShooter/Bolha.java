@@ -86,32 +86,17 @@ public class Bolha {
 
         double diametro = raio * 2;
 
-        // Gradiente radial para dar volume e brilho de bolha
-        RadialGradient gradiente = new RadialGradient(
-                -45, 0.45,
-                0.35, 0.35,
-                0.65, true,
-                CycleMethod.NO_CYCLE,
-                new Stop(0.0, cor.interpolate(Color.WHITE, 0.75)),
-                new Stop(0.5, cor),
-                new Stop(1.0, cor.darker().darker())
-        );
-
-        gc.setFill(gradiente);
+        // 1. Corpo principal da bolha
+        gc.setFill(cor);
         gc.fillOval(x, y, diametro, diametro);
 
-        // Reflexo especular no canto superior esquerdo
-        gc.setFill(Color.rgb(255, 255, 255, 0.55));
-        gc.fillOval(
-                x + diametro * 0.22,
-                y + diametro * 0.18,
-                diametro * 0.26,
-                diametro * 0.16
-        );
+        // 2. Reflexo simples no canto superior esquerdo
+        gc.setFill(Color.rgb(255, 255, 255, 0.45));
+        gc.fillOval(x + raio * 0.45, y + raio * 0.35, raio * 0.55, raio * 0.35);
 
-        // Contorno suave harmonizado com a cor da bolha
-        gc.setStroke(cor.darker().darker());
-        gc.setLineWidth(1.2);
+        // 3. Contorno da bolha
+        gc.setStroke(Color.rgb(0, 0, 0, 0.45));
+        gc.setLineWidth(1.5);
         gc.strokeOval(x, y, diametro, diametro);
     }
 

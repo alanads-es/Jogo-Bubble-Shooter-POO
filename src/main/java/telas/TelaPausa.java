@@ -6,39 +6,37 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
-public class TelaPausa extends StackPane  {
+public class TelaPausa extends StackPane {
 
     public TelaPausa(Runnable aoContinuar, Runnable aoReiniciar, Runnable aoMenu) {
-        setStyle("-fx-background-color: rgba(0, 8, 20, 0.65);");
+        setStyle("-fx-background-color: rgba(1, 25, 54, 0.85);");
         setVisible(false);
 
-        VBox cartao = new VBox(20);
-        cartao.setAlignment(Pos.CENTER);
-        cartao.setMaxSize(540, 410);
-        cartao.getStyleClass().add("painel-vidro");
+        VBox layout = new VBox(20);
+        layout.setAlignment(Pos.CENTER);
 
         Label titulo = new Label("JOGO PAUSADO");
-        titulo.getStyleClass().add("titulo-principal");
+        titulo.getStyleClass().add("titulo");
 
-        Label subtitulo = new Label("Pressione ESC para voltar ao jogo");
+        Label subtitulo = new Label("Pressione ESC para voltar");
         subtitulo.getStyleClass().add("subtitulo");
 
         Button btnContinuar = new Button("Continuar");
-        btnContinuar.setPrefSize(230, 50);
-        btnContinuar.getStyleClass().add("botao-sucesso");
+        btnContinuar.setPrefSize(220, 48);
+        btnContinuar.getStyleClass().add("botao-principal");
         btnContinuar.setOnAction(e -> aoContinuar.run());
 
         Button btnReiniciar = new Button("Reiniciar Fase");
-        btnReiniciar.setPrefSize(230, 48);
+        btnReiniciar.setPrefSize(220, 48);
         btnReiniciar.getStyleClass().add("botao-oceano");
         btnReiniciar.setOnAction(e -> aoReiniciar.run());
 
         Button btnMenu = new Button("Menu Principal");
-        btnMenu.setPrefSize(230, 46);
-        btnMenu.getStyleClass().add("botao-secundario");
+        btnMenu.setPrefSize(220, 45);
+        btnMenu.getStyleClass().add("botao-voltar");
         btnMenu.setOnAction(e -> aoMenu.run());
 
-        cartao.getChildren().addAll(titulo, subtitulo, btnContinuar, btnReiniciar, btnMenu);
-        getChildren().add(cartao);
+        layout.getChildren().addAll(titulo, subtitulo, btnContinuar, btnReiniciar, btnMenu);
+        getChildren().add(layout);
     }
 }

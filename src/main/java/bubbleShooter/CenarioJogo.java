@@ -43,31 +43,31 @@ public class CenarioJogo {
         } else {
             LinearGradient oceano = new LinearGradient(
                     0, 0, 0, 1, true, CycleMethod.NO_CYCLE,
-                    new Stop(0.0, Color.web("#0077b6")),
-                    new Stop(0.55, Color.web("#023e8a")),
-                    new Stop(1.0, Color.web("#03045e"))
+                    new Stop(0, Color.DODGERBLUE),
+                    new Stop(1, Color.MIDNIGHTBLUE)
             );
             gc.setFill(oceano);
             gc.fillRect(0, 0, largura, altura);
         }
 
-        gc.setFill(Color.rgb(3, 4, 94, 0.55));
+        // Faixa inferior do lançador
+        gc.setFill(Color.rgb(1, 25, 54, 0.7));
         gc.fillRect(0, linhaDerrota, largura, altura - linhaDerrota);
     }
 
     public void desenharHud(GraphicsContext gc, int largura) {
-        gc.setStroke(Color.web("#ef476f"));
-        gc.setLineWidth(2.5);
-        gc.setLineDashes(10, 8);
+        // Linha limite vermelha
+        gc.setStroke(Color.TOMATO);
+        gc.setLineWidth(3);
         gc.strokeLine(0, linhaDerrota, largura, linhaDerrota);
-        gc.setLineDashes(null);
 
-        gc.setFill(Color.web("#90e0ef"));
-        gc.setFont(Font.font("Quicksand", FontWeight.BOLD, 12));
-        gc.fillText("NÍVEL ATUAL", 20, linhaDerrota + 36);
+        // Nome da fase atual
+        gc.setFill(Color.LIGHTCYAN);
+        gc.setFont(Font.font("Quicksand", FontWeight.BOLD, 13));
+        gc.fillText("FASE ATUAL:", 20, linhaDerrota + 35);
 
         gc.setFill(Color.WHITE);
-        gc.setFont(Font.font("Bubblegum Sans", 20));
+        gc.setFont(Font.font("Bubblegum Sans", 22));
         gc.fillText(fase.getNome(), 20, linhaDerrota + 60);
     }
 }

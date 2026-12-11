@@ -41,23 +41,22 @@ public class Mira {
     }
 
     public void desenhar(GraphicsContext gc) {
-        // Base decorativa do lançador ao redor da bolha
-        gc.setFill(Color.rgb(2, 62, 138, 0.55));
-        gc.fillOval(x - 24, y - 24, 48, 48);
-
-        gc.setStroke(Color.rgb(144, 224, 239, 0.75));
+        // Base simples do lançador
+        gc.setFill(Color.rgb(255, 255, 255, 0.2));
+        gc.fillOval(x - 22, y - 22, 44, 44);
+        gc.setStroke(Color.LIGHTCYAN);
         gc.setLineWidth(2);
-        gc.strokeOval(x - 24, y - 24, 48, 48);
+        gc.strokeOval(x - 22, y - 22, 44, 44);
 
-        // Seta de mira luminosa
-        int tamanho = 62;
+        // Seta da mira
+        int tamanho = 60;
         int tamanhoPonta = 12;
 
         double fimX = x + tamanho * Math.cos(angulo);
         double fimY = y + tamanho * Math.sin(angulo);
 
-        gc.setStroke(Color.rgb(144, 224, 239, 0.95));
-        gc.setLineWidth(3.5);
+        gc.setStroke(Color.LIGHTCYAN);
+        gc.setLineWidth(3);
         gc.strokeLine(x, y, fimX, fimY);
 
         double anguloEsquerda = angulo + Math.toRadians(150);

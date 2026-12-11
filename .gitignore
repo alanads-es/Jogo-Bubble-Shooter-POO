@@ -9,6 +9,7 @@ out/
 !**/src/test/**/out/
 .kotlin
 progresso.txt
+dependency-reduced-pom.xml
 
 ### Eclipse ###
 .apt_generated

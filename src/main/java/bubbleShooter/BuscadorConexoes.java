@@ -7,7 +7,6 @@ import java.util.Queue;
 
 public class BuscadorConexoes {
 
-    // Busca em largura (BFS) para encontrar bolhas conectadas da mesma cor
     public static List<Bolha> buscarGrupoMesmaCor(Tabuleiro tab, int linhaInicial, int colunaInicial) {
         List<Bolha> grupo = new ArrayList<>();
         Bolha origem = tab.getBolha(linhaInicial, colunaInicial);
@@ -40,7 +39,6 @@ public class BuscadorConexoes {
         return grupo;
     }
 
-    // Identifica e remove bolhas que perderam a ligação com a primeira linha (teto)
     public static void removerDesconectadasDoTopo(Tabuleiro tab) {
         int linhas = tab.getNumeroLinhas();
         int colunas = tab.getNumeroColunas();
@@ -73,7 +71,7 @@ public class BuscadorConexoes {
             for (int c = 0; c < colunas; c++) {
                 Bolha b = tab.getBolha(l, c);
                 if (b != null && !b.isEstourando() && !conectadas[l][c]) {
-                    tab.removerBolha(l, c);
+                    tab.soltarBolha(l, c);
                 }
             }
         }

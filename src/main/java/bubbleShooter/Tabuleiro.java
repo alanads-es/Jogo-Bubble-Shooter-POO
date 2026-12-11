@@ -1,6 +1,7 @@
 package bubbleShooter;
 
 import javafx.scene.canvas.GraphicsContext;
+import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -9,6 +10,7 @@ public class Tabuleiro {
     private final int numeroLinhas = 24;
     private final int numeroColunas = 26;
     private final Bolha[][] grade = new Bolha[numeroLinhas][numeroColunas];
+    private final List<Bolha> bolhasCaindo = new ArrayList<>();
 
     private double origemX, inicioY, raioPadrao, passoX, passoY;
     private int deslocamentoParidade = 0;
@@ -41,8 +43,13 @@ public class Tabuleiro {
         grade[linha][coluna] = bolha;
     }
 
-    public void removerBolha(int linha, int coluna) {
-        if (posicaoValida(linha, coluna)) grade[linha][coluna] = null;
+    public void soltarBolha(int linha, int coluna) {
+        if (posicaoValida(linha, coluna) && grade[linha][coluna] != null) {
+            Bolha bolha = grade[linha][coluna];
+            grade[linha][coluna] = null;
+            bolha.setVelY(2.0);
+            bolhasCaindo.add(bolha);
+        }
     }
 
     public boolean posicaoValida(int linha, int coluna) {
@@ -62,9 +69,19 @@ public class Tabuleiro {
                 if (grade[l][c] != null) grade[l][c].desenhar(gc);
             }
         }
+        for (Bolha bolha : bolhasCaindo) {
+            bolha.desenhar(gc);
+        }
     }
 
     public void atualizar() {
+        // Anima a queda das bolhas desconectadas até saírem da tela
+        bolhasCaindo.removeIf(b -> {
+            b.setVelY(b.getVelY() + 0.35);
+            b.setY(b.getY() + b.getVelY());
+            return b.getY() > 650;
+        });
+
         boolean algumaRemovida = false;
         for (int l = 0; l < numeroLinhas; l++) {
             for (int c = 0; c < numeroColunas; c++) {
@@ -74,9 +91,22 @@ public class Tabuleiro {
                 }
             }
         }
-        if (algumaRemovida) {
+
+        // Só verifica bolhas sem sustentação após toda a cascata terminar de estourar
+        if (algumaRemovida && !temBolhaEstourando()) {
             BuscadorConexoes.removerDesconectadasDoTopo(this);
         }
+    }
+
+    private boolean temBolhaEstourando() {
+        for (int l = 0; l < numeroLinhas; l++) {
+            for (int c = 0; c < numeroColunas; c++) {
+                if (grade[l][c] != null && grade[l][c].isEstourando()) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     public boolean encaixarProjetil(Bolha projetil) {

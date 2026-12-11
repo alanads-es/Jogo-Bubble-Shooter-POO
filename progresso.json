@@ -1,10 +1,10 @@
 {
-  "faseMaximaDesbloqueada": 5,
-  "pontuacaoTotal": 310,
+  "faseMaximaDesbloqueada": 3,
+  "pontuacaoTotal": 1480,
   "recordes": {
-    "fase1": 280,
-    "fase2": 0,
-    "fase3": 30,
+    "fase1": 620,
+    "fase2": 860,
+    "fase3": 0,
     "fase4": 0,
     "fase5": 0
   }

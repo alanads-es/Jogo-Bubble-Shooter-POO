@@ -10,6 +10,7 @@ public class JogoBubbleShooter extends Jogo {
 
     private static final double VELOCIDADE_PROJETIL = 4.0;
     private static final double RAIO_BOLHA = 15.0;
+    private static final int TIROS_PARA_DESCER = 6;
 
     private final Fase faseAtual;
     private Projetil projetil;
@@ -22,6 +23,7 @@ public class JogoBubbleShooter extends Jogo {
     private double linhaDerrota;
     private boolean disparado;
     private boolean mostrarTrajetoria = true;
+    private int contadorTiros = 0;
 
     public JogoBubbleShooter(Fase fase) {
         this.faseAtual = fase;
@@ -35,6 +37,7 @@ public class JogoBubbleShooter extends Jogo {
         super.inicializar(largura, altura);
 
         estado = Estado.JOGANDO;
+        contadorTiros = 0;
         linhaDerrota = altura - 130;
         cenario = new CenarioJogo(faseAtual, linhaDerrota);
 
@@ -67,9 +70,28 @@ public class JogoBubbleShooter extends Jogo {
             if (projetil.tratarBordas(getLargura(), getAltura()) || tabuleiro.encaixarProjetil(projetil)) {
                 seletorBolhas.avancarBolhas(PaletaCores.sortearCor());
                 prepararNovoProjetil();
+
+                if (temBolhasAtivas()) {
+                    contadorTiros++;
+                    if (contadorTiros >= TIROS_PARA_DESCER) {
+                        contadorTiros = 0;
+                        if (tabuleiro.descerNovaLinha(linhaDerrota)) {
+                            estado = Estado.DERROTA;
+                        }
+                    }
+                }
                 break;
             }
         }
+    }
+
+    private boolean temBolhasAtivas() {
+        for (Bolha bolha : tabuleiro.getBolhas()) {
+            if (!bolha.isEstourando()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void prepararNovoProjetil() {
@@ -112,7 +134,6 @@ public class JogoBubbleShooter extends Jogo {
         cenario.desenharHud(gc, getLargura());
         mira.desenhar(gc);
 
-        // Mantém a próxima bolha visível mesmo enquanto o projétil está no ar
         seletorBolhas.desenhar(gc, getLargura() / 2.0, getAltura() - 45.0, !disparado);
 
         if (disparado) {

@@ -206,6 +206,46 @@ public class Tabuleiro {
         };
     }
 
+    public boolean descerNovaLinha(double linhaDerrota) {
+        for (int l = numeroLinhas - 1; l > 0; l--) {
+            for (int c = 0; c < numeroColunas; c++) {
+                grade[l][c] = grade[l - 1][c];
+            }
+        }
+
+        deslocamentoParidade = (deslocamentoParidade + 1) % 2;
+
+        for (int l = 1; l < numeroLinhas; l++) {
+            for (int c = 0; c < numeroColunas; c++) {
+                if (grade[l][c] != null) {
+                    grade[l][c].setX(calcularX(l, c));
+                    grade[l][c].setY(calcularY(l));
+                }
+            }
+        }
+
+        for (int c = 0; c < numeroColunas; c++) {
+            grade[0][c] = null;
+            Bolha nova = new Bolha(0, 0, (int) raioPadrao, 0, 0);
+            nova.setCor(PaletaCores.sortearCor());
+            adicionarBolha(0, c, nova);
+        }
+
+        return ultrapassouLinhaDerrota(linhaDerrota);
+    }
+
+    public boolean ultrapassouLinhaDerrota(double linhaDerrota) {
+        for (int l = 0; l < numeroLinhas; l++) {
+            for (int c = 0; c < numeroColunas; c++) {
+                Bolha b = grade[l][c];
+                if (b != null && !b.isEstourando() && (b.getY() + b.getRaio() * 2) >= linhaDerrota) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     public LinkedList<Bolha> getBolhas() {
         LinkedList<Bolha> lista = new LinkedList<>();
         for (int l = 0; l < numeroLinhas; l++) {

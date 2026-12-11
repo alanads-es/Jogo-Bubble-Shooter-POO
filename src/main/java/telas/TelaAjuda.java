@@ -1,7 +1,7 @@
 package telas;
 
 import javafx.geometry.Pos;
-import javafx.scene.Scene;
+import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
@@ -16,7 +16,7 @@ public class TelaAjuda implements Tela {
     }
 
     @Override
-    public Scene criarCena(int largura, int altura) {
+    public Parent criarLayout() {
         VBox layout = new VBox(25);
         layout.setAlignment(Pos.CENTER);
         layout.getStyleClass().add("fundo-oceano");
@@ -33,7 +33,8 @@ public class TelaAjuda implements Tela {
         adicionarLinha(tabela, 1, "Clique Esquerdo:", "Dispara a bolha");
         adicionarLinha(tabela, 2, "Espaço / Clique Direito:", "Troca a bolha atual pela próxima");
         adicionarLinha(tabela, 3, "Tecla ESC:", "Pausa ou continua a partida");
-        adicionarLinha(tabela, 4, "Objetivo:", "Junte 3 ou mais bolhas iguais sem cruzar a linha vermelha");
+        adicionarLinha(tabela, 4, "Tecla F11:", "Ativa ou desativa a tela cheia");
+        adicionarLinha(tabela, 5, "Objetivo:", "Junte 3 ou mais bolhas iguais sem cruzar a linha vermelha");
 
         Button btnVoltar = new Button("Voltar ao Menu");
         btnVoltar.setPrefSize(210, 45);
@@ -42,7 +43,7 @@ public class TelaAjuda implements Tela {
 
         layout.getChildren().addAll(titulo, tabela, btnVoltar);
 
-        return new Scene(layout, largura, altura);
+        return layout;
     }
 
     private void adicionarLinha(GridPane tabela, int linha, String comando, String descricao) {

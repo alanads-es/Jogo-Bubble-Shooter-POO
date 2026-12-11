@@ -1,7 +1,7 @@
 package telas;
 
 import javafx.geometry.Pos;
-import javafx.scene.Scene;
+import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
@@ -15,7 +15,7 @@ public class TelaMenu implements Tela {
     }
 
     @Override
-    public Scene criarCena(int largura, int altura) {
+    public Parent criarLayout() {
         VBox layout = new VBox(20);
         layout.setAlignment(Pos.CENTER);
         layout.getStyleClass().add("fundo-oceano");
@@ -43,6 +43,6 @@ public class TelaMenu implements Tela {
 
         layout.getChildren().addAll(titulo, subtitulo, btnJogar, btnAjuda, btnSair);
 
-        return new Scene(layout, largura, altura);
+        return layout;
     }
 }

@@ -1,7 +1,7 @@
 package telas;
 
 import javafx.geometry.Pos;
-import javafx.scene.Scene;
+import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
@@ -17,7 +17,7 @@ public class TelaVitoria implements Tela {
     }
 
     @Override
-    public Scene criarCena(int largura, int altura) {
+    public Parent criarLayout() {
         VBox layout = new VBox(22);
         layout.setAlignment(Pos.CENTER);
         layout.getStyleClass().add("fundo-vitoria");
@@ -48,6 +48,6 @@ public class TelaVitoria implements Tela {
 
         layout.getChildren().addAll(titulo, mensagem, btnContinuar, btnFases);
 
-        return new Scene(layout, largura, altura);
+        return layout;
     }
 }

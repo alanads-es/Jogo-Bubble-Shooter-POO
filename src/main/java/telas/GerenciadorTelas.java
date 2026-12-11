@@ -3,12 +3,13 @@ package telas;
 import base.Janela;
 import bubbleShooter.JogoBubbleShooter;
 import fases.*;
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.input.KeyCode;
-import javafx.scene.input.KeyEvent;
+import javafx.scene.input.KeyCombination;
 import javafx.scene.layout.StackPane;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
@@ -19,12 +20,21 @@ import java.net.URL;
 public class GerenciadorTelas {
 
     private final Stage estagioPrincipal;
+    private final Scene cenaPrincipal;
     private final int largura = 800;
     private final int altura = 600;
 
     public GerenciadorTelas(Stage estagioPrincipal) {
         this.estagioPrincipal = estagioPrincipal;
+        this.cenaPrincipal = new Scene(new StackPane(), largura, altura);
+
+        // Libera a tecla ESC para a pausa e mantém F11 para alternar tela cheia
+        estagioPrincipal.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);
+        estagioPrincipal.setFullScreenExitHint("Pressione F11 para sair da tela cheia");
+
         carregarFontes();
+        aplicarEstilo(cenaPrincipal);
+        estagioPrincipal.setScene(cenaPrincipal);
     }
 
     private void carregarFontes() {
@@ -46,15 +56,20 @@ public class GerenciadorTelas {
         URL urlCss = getClass().getResource("/estilos/estilo.css");
         if (urlCss != null) {
             cena.getStylesheets().add(urlCss.toExternalForm());
-        } else {
-            System.err.println("Aviso: Arquivo /estilos/estilo.css não encontrado.");
         }
     }
 
+    public void alternarTelaCheia() {
+        estagioPrincipal.setFullScreen(!estagioPrincipal.isFullScreen());
+    }
+
     public void exibirTela(Tela tela) {
-        Scene cena = tela.criarCena(largura, altura);
-        aplicarEstilo(cena);
-        estagioPrincipal.setScene(cena);
+        cenaPrincipal.setRoot(tela.criarLayout());
+        cenaPrincipal.setOnKeyPressed(e -> {
+            if (e.getCode() == KeyCode.F11) {
+                alternarTelaCheia();
+            }
+        });
     }
 
     public void mostrarMenu() {
@@ -105,9 +120,6 @@ public class GerenciadorTelas {
                 () -> mostrarVitoria(numeroFase)
         );
 
-        StackPane raiz = new StackPane(janela.getCanvas());
-
-        // Botão de alternar linha de trajetória
         Button btnTrajetoria = new Button("Trajetória: ON");
         btnTrajetoria.setPrefSize(155, 34);
         btnTrajetoria.setFocusTraversable(false);
@@ -120,7 +132,6 @@ public class GerenciadorTelas {
             btnTrajetoria.setText(jogo.isMostrarTrajetoria() ? "Trajetória: ON" : "Trajetória: OFF");
         });
 
-        // Botão de trocar a bolha atual
         Button btnTrocar = new Button("Trocar [Espaço]");
         btnTrocar.setPrefSize(155, 34);
         btnTrocar.setFocusTraversable(false);
@@ -129,7 +140,11 @@ public class GerenciadorTelas {
         StackPane.setMargin(btnTrocar, new Insets(538, 15, 0, 0));
         btnTrocar.setOnAction(e -> jogo.trocarBolhaAtual());
 
-        // Sobreposição de Pausa
+        // Mantém a área lógica em 800x600 para preservar a física e os cliques
+        StackPane areaJogo = new StackPane(janela.getCanvas(), btnTrajetoria, btnTrocar);
+        areaJogo.setPrefSize(largura, altura);
+        areaJogo.setMaxSize(largura, altura);
+
         TelaPausa[] refPausa = new TelaPausa[1];
         Runnable alternarPausa = () -> {
             jogo.alternarPausa();
@@ -151,21 +166,33 @@ public class GerenciadorTelas {
                 }
         );
 
-        raiz.getChildren().addAll(btnTrajetoria, btnTrocar, refPausa[0]);
+        StackPane raiz = new StackPane(areaJogo, refPausa[0]);
+        raiz.getStyleClass().add("fundo-oceano");
 
-        Scene cenaJogo = new Scene(raiz, largura, altura);
-        cenaJogo.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
+        Runnable ajustarEscala = () -> {
+            double larguraAtual = raiz.getWidth();
+            double alturaAtual = raiz.getHeight();
+            if (larguraAtual > 0 && alturaAtual > 0) {
+                double escala = Math.min(larguraAtual / largura, alturaAtual / altura);
+                areaJogo.setScaleX(escala);
+                areaJogo.setScaleY(escala);
+            }
+        };
+        raiz.layoutBoundsProperty().addListener((obs, oldVal, newVal) -> ajustarEscala.run());
+
+        cenaPrincipal.setRoot(raiz);
+        Platform.runLater(ajustarEscala);
+
+        cenaPrincipal.setOnKeyPressed(e -> {
             if (e.getCode() == KeyCode.ESCAPE) {
                 alternarPausa.run();
-                e.consume();
             } else if (e.getCode() == KeyCode.SPACE) {
                 jogo.trocarBolhaAtual();
-                e.consume();
+            } else if (e.getCode() == KeyCode.F11) {
+                alternarTelaCheia();
             }
         });
 
-        aplicarEstilo(cenaJogo);
-        estagioPrincipal.setScene(cenaJogo);
         janela.iniciar();
     }
 }

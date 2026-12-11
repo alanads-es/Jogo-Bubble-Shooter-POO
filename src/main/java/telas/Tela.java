@@ -1,7 +1,7 @@
 package telas;
 
-import javafx.scene.Scene;
+import javafx.scene.Parent;
 
 public interface Tela {
-    Scene criarCena(int largura, int altura);
+    Parent criarLayout();
 }

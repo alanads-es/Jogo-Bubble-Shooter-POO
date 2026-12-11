@@ -3,7 +3,7 @@ package telas;
 import fases.*;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Scene;
+import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
@@ -19,7 +19,7 @@ public class TelaFases implements Tela {
     }
 
     @Override
-    public Scene criarCena(int largura, int altura) {
+    public Parent criarLayout() {
         VBox layout = new VBox(25);
         layout.setAlignment(Pos.CENTER);
         layout.setPadding(new Insets(25));
@@ -60,7 +60,7 @@ public class TelaFases implements Tela {
 
         layout.getChildren().addAll(titulo, subtitulo, grade, barraBotoes);
 
-        return new Scene(layout, largura, altura);
+        return layout;
     }
 
     private Button criarBotao(int numero, String nome, Fase fase) {

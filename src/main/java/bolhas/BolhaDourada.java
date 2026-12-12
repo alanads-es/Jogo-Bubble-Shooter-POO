@@ -5,7 +5,7 @@ import javafx.scene.paint.Color;
 
 public class BolhaDourada extends Bolha {
 
-    private static final int BONUS_PONTOS = 50;
+    private static final int BONUS_PONTOS = 100;
 
     public BolhaDourada(double x, double y, double raio, double velX, double velY) {
         super(x, y, raio, velX, velY);

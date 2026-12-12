@@ -61,9 +61,9 @@ public class TelaFases implements Tela {
         if (ProgressoFases.temPartidaEmAndamento()) {
             EstadoPartida salvo = ProgressoFases.getPartidaEmAndamento();
             Button btnContinuar = new Button(
-                    "Continuar Fase " + salvo.getNumeroFase() + " (" + salvo.getPontuacao() + " pts)"
+                    "Continuar Fase " + salvo.getNumeroFase()
             );
-            btnContinuar.setPrefSize(245, 44);
+            btnContinuar.setPrefSize(185, 44);
             btnContinuar.getStyleClass().add("botao-principal");
             btnContinuar.setOnAction(e -> gerenciador.continuarPartidaSalva());
             barraBotoes.getChildren().add(btnContinuar);

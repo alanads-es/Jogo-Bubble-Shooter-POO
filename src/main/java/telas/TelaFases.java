@@ -43,20 +43,33 @@ public class TelaFases implements Tela {
         grade.add(criarBotao(5, "Desafio Final", new Fase5()), 1, 1);
 
         Button btnVoltar = new Button("Voltar ao Menu");
-        btnVoltar.setPrefSize(195, 44);
+        btnVoltar.setPrefSize(185, 44);
         btnVoltar.getStyleClass().add("botao-voltar");
         btnVoltar.setOnAction(e -> gerenciador.mostrarMenu());
 
         Button btnResetar = new Button("Resetar Progresso");
-        btnResetar.setPrefSize(195, 44);
+        btnResetar.setPrefSize(185, 44);
         btnResetar.getStyleClass().add("botao-perigo");
         btnResetar.setOnAction(e -> {
             ProgressoFases.resetarProgresso();
             gerenciador.mostrarTelaFases();
         });
 
-        HBox barraBotoes = new HBox(20, btnVoltar, btnResetar);
+        HBox barraBotoes = new HBox(18);
         barraBotoes.setAlignment(Pos.CENTER);
+
+        if (ProgressoFases.temPartidaEmAndamento()) {
+            EstadoPartida salvo = ProgressoFases.getPartidaEmAndamento();
+            Button btnContinuar = new Button(
+                    "Continuar Fase " + salvo.getNumeroFase() + " (" + salvo.getPontuacao() + " pts)"
+            );
+            btnContinuar.setPrefSize(245, 44);
+            btnContinuar.getStyleClass().add("botao-principal");
+            btnContinuar.setOnAction(e -> gerenciador.continuarPartidaSalva());
+            barraBotoes.getChildren().add(btnContinuar);
+        }
+
+        barraBotoes.getChildren().addAll(btnVoltar, btnResetar);
 
         layout.getChildren().addAll(titulo, subtitulo, grade, barraBotoes);
 

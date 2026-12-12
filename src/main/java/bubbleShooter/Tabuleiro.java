@@ -1,5 +1,9 @@
 package bubbleShooter;
 
+import bolhas.Bolha;
+import bolhas.CriarBolhas;
+import bolhas.PaletaCores;
+import fases.EstadoPartida;
 import javafx.scene.canvas.GraphicsContext;
 import java.util.ArrayList;
 import java.util.LinkedList;
@@ -15,7 +19,6 @@ public class Tabuleiro {
 
     private double origemX, inicioY, raioPadrao, passoX, passoY;
     private int deslocamentoParidade = 0;
-
 
     public void configurarGrade(int larguraTela, int raio, double inicioY) {
         this.raioPadrao = raio;
@@ -52,6 +55,7 @@ public class Tabuleiro {
             bolha.setVelY(2.0);
             bolhasCaindo.add(bolha);
             pontuacao.registrarQueda(1);
+            pontuacao.registrarBonus(bolha.getBonusPontos());
         }
     }
 
@@ -198,6 +202,91 @@ public class Tabuleiro {
                 b.iniciarEstouro(atraso);
                 atraso += 6;
             }
+            aplicarEfeitos(grupo);
+        }
+    }
+
+    private void aplicarEfeitos(List<Bolha> grupo) {
+        List<Bolha> fila = new ArrayList<>(grupo);
+
+        for (int i = 0; i < fila.size(); i++) {
+            Bolha origem = fila.get(i);
+            pontuacao.registrarBonus(origem.getBonusPontos());
+
+            List<Bolha> afetadas = origem.aplicarEfeito(getBolhas(), obterVizinhas(origem));
+            for (Bolha afetada : afetadas) {
+                if (afetada == null || afetada.isEstourando()) continue;
+
+                afetada.iniciarEstouro(0);
+                pontuacao.registrarEstouro(1);
+                fila.add(afetada);
+            }
+        }
+    }
+
+    public List<Bolha> obterVizinhas(Bolha bolha) {
+        List<Bolha> vizinhas = new ArrayList<>();
+        int[] posicao = encontrarPosicao(bolha);
+        if (posicao == null) return vizinhas;
+
+        for (int[] vizinho : obterVizinhos(posicao[0], posicao[1])) {
+            if (!posicaoValida(vizinho[0], vizinho[1])) continue;
+            Bolha encontrada = grade[vizinho[0]][vizinho[1]];
+            if (encontrada != null) vizinhas.add(encontrada);
+        }
+        return vizinhas;
+    }
+
+    private int[] encontrarPosicao(Bolha procurada) {
+        for (int l = 0; l < numeroLinhas; l++) {
+            for (int c = 0; c < numeroColunas; c++) {
+                if (grade[l][c] == procurada) return new int[]{l, c};
+            }
+        }
+        return null;
+    }
+
+    public int getDeslocamentoParidade() {
+        return deslocamentoParidade;
+    }
+
+    public String[] exportarGrade() {
+        String[] linhas = new String[numeroLinhas];
+        for (int l = 0; l < numeroLinhas; l++) {
+            StringBuilder sb = new StringBuilder(numeroColunas * 2);
+            for (int c = 0; c < numeroColunas; c++) {
+                Bolha b = grade[l][c];
+                if (b == null || b.isEstourando()) {
+                    sb.append("..");
+                } else {
+                    sb.append(b.getCodigoTipo()).append(PaletaCores.codificarCor(b.getCor()));
+                }
+            }
+            linhas[l] = sb.toString();
+        }
+        return linhas;
+    }
+
+    public void restaurarEstado(EstadoPartida estado, int larguraTela, int raio, double inicioY) {
+        configurarGrade(larguraTela, raio, inicioY);
+        this.deslocamentoParidade = estado.getDeslocamentoParidade();
+        this.pontuacao.setPontos(estado.getPontuacao());
+
+        String[] linhas = estado.getLinhasGrade();
+        for (int l = 0; l < numeroLinhas && l < linhas.length; l++) {
+            String linha = linhas[l];
+            for (int c = 0; c < numeroColunas && (c * 2 + 1) < linha.length(); c++) {
+                char tipo = linha.charAt(c * 2);
+                char corCodigo = linha.charAt(c * 2 + 1);
+                if (tipo != '.') {
+                    Bolha bolha = CriarBolhas.criarPorCodigo(
+                            tipo,
+                            PaletaCores.decodificarCor(String.valueOf(corCodigo)),
+                            0, 0, raio
+                    );
+                    adicionarBolha(l, c, bolha);
+                }
+            }
         }
     }
 
@@ -234,8 +323,7 @@ public class Tabuleiro {
 
         for (int c = 0; c < numeroColunas; c++) {
             grade[0][c] = null;
-            Bolha nova = new Bolha(0, 0, (int) raioPadrao, 0, 0);
-            nova.setCor(PaletaCores.sortearCor());
+            Bolha nova = CriarBolhas.criarAleatoria(0, 0, raioPadrao, 0, 0);
             adicionarBolha(0, c, nova);
         }
 

@@ -1,156 +1,220 @@
 # Bubble Shooter
 
-Jogo desktop estilo Bubble Shooter desenvolvido em Java com JavaFX para a disciplina de Programação Orientada a Objetos (POO). O objetivo é limpar todas as bolhas do tabuleiro formando grupos de 3 ou mais da mesma cor antes que elas ultrapassem a linha vermelha na parte inferior da tela.
+Projeto da disciplina de **Programação Orientada a Objetos (POO)**: uma versão desktop do clássico Bubble Shooter feita em **Java 21** com **JavaFX**.
 
 ## Funcionalidades
 
-- **5 fases com layouts diferentes:** cada fase possui uma disposição própria de bolhas e cenário de fundo exclusivo, sendo desbloqueada conforme o jogador avança.
-- **Mira e troca de bolhas:** linha guia pontilhada que calcula o ricochete nas paredes laterais (pode ser ligada ou desligada durante a partida) e sistema de troca entre a bolha atual e a próxima bolha reserva.
-- **Agrupamento e queda por gravidade:** ao encaixar uma bolha, o jogo verifica conexões da mesma cor (mínimo de 3) para estourá-las e derruba qualquer bolha que tenha ficado isolada sem ligação com o topo.
-- **Descida automática de linhas:** a cada 6 disparos realizados, uma nova linha de bolhas é inserida no topo, empurrando o restante para baixo.
-- **Pontuação e salvamento em JSON:** cada bolha estourada vale 10 pontos e cada bolha derrubada vale 20 pontos. O progresso das fases desbloqueadas, os recordes individuais e a pontuação total ficam salvos no arquivo `progresso.json`.
-- **Interface e navegação:** menu inicial, tela de seleção de fases (com opção de resetar o progresso), tela de ajuda, menu de pausa (`ESC`), reinício rápido e suporte a tela cheia (`F11`) com ajuste proporcional da janela.
+* **5 fases com dificuldades diferentes:** Cada fase tem um desenho próprio de bolhas, cenário de fundo e um limite específico de tiros antes que uma nova linha desça no topo.
+* **Bolhas especiais (Power-ups):** Além das bolhas comuns, podem aparecer três bolhas especiais no tabuleiro. Elas ativam seus efeitos quando são estouradas em grupos de 3 ou mais da mesma cor:
+  * **Bolha Dourada (estrela):** dá +50 pontos extras quando estoura ou cai.
+  * **Bolha Explosiva (explosão):** estoura todas as bolhas vizinhas ao redor dela.
+  * **Bolha Eliminadora (mira):** elimina todas as bolhas da mesma cor que estiverem no tabuleiro.
+* **Mira, troca de bolhas e quedas em cadeia:** Linha guia mostrando a trajetória do disparo (inclusive tabelando nas paredes), opção de trocar a bolha atual pela reserva e verificação automática para derrubar bolhas que ficarem soltas sem ligação com o topo.
+* **Salvamento automático (`progresso.json`):** O jogo salva as fases desbloqueadas e o recorde de pontos de cada fase. Se você pausar (`ESC`) e voltar ao menu ou fechar a janela no meio de uma partida, o estado atual do tabuleiro também fica salvo. Basta clicar em **Continuar Fase** na tela de seleção para retomar exatamente de onde parou.
+* **Tratamento de erros na interface:** Se o arquivo `progresso.json` estiver corrompido ou alguma fonte/imagem falhar ao carregar, o jogo exibe uma janela de aviso amigável em vez de fechar com erro no terminal.
 
-## Controles
+## Como Configurar e Executar
 
-| Ação | Comando |
-| :--- | :--- |
-| Mirar | Mover o mouse |
-| Atirar bolha | Clique esquerdo do mouse |
-| Trocar bolha atual pela reserva | `Espaço`, clique direito ou clicar sobre as bolhas do lançador |
-| Pausar / Retomar | `ESC` |
-| Tela cheia | `F11` |
+### Pré-requisitos
 
-## Como executar
+* **Java JDK 21** ou superior instalado.
+* **Apache Maven 3.8+** (necessário apenas se você quiser compilar o código ou gerar o `.jar` novamente).
 
-### Requisitos
-- **Java JDK 21** (ou superior) instalado.
-- **Maven** (apenas caso queira recompilar o código-fonte).
+### 1. Executando direto pelo `.jar` (mais rápido)
 
-### 1. Executando pelo JAR (recomendado)
-O repositório já possui o arquivo `bubble-shooter.jar` empacotado com as dependências do JavaFX. Certifique-se de rodar o comando na mesma pasta onde está o arquivo `progresso.json`:
+O repositório já traz o `bubble-shooter.jar` pronto para rodar com as dependências do JavaFX incluídas. Abra o terminal na pasta raiz do projeto e execute:
 
 ```bash
 java -jar bubble-shooter.jar
 ```
 
-### 2. Compilando pelo código-fonte
-Se quiser gerar o executável novamente a partir do código:
+> Execute o comando a partir da pasta raiz do projeto para que o jogo leia e salve o arquivo `progresso.json` no lugar certo.
+
+### 2. Compilando e rodando via Maven
+
+Para compilar o código-fonte e abrir o jogo pelo Maven:
+
+```bash
+mvn clean javafx:run
+```
+
+Para gerar um novo `.jar` executável (`target/bubble-shooter.jar`):
 
 ```bash
 mvn clean package
-java -jar target/bubble-shooter.jar
 ```
+
+### 3. Abrindo em uma IDE (IntelliJ IDEA, Eclipse ou VS Code)
+
+1. Importe a pasta do projeto como um projeto **Maven** existente (`pom.xml`).
+2. Aguarde o Maven baixar as dependências do JavaFX (`21.0.5`).
+3. Execute a classe **`Launcher`** (`src/main/java/Launcher.java`).
+
+## Controles
+
+| Ação | Controle |
+| :--- | :--- |
+| **Mirar** | Mover o mouse |
+| **Disparar bolha** | Clique esquerdo do mouse |
+| **Trocar bolha atual pela reserva** | Tecla `Espaço`, clique direito ou clique sobre o lançador |
+| **Pausar / Despausar** | Tecla `ESC` |
+| **Tela cheia** | Tecla `F11` |
 
 ## Estrutura do Projeto
 
-O código foi dividido em pacotes para separar o loop genérico de jogo, as regras do Bubble Shooter, a configuração das fases e as telas da interface:
+Dividimos o código em cinco pacotes para separar a lógica do tabuleiro, as bolhas, as fases e as telas em JavaFX:
 
 ```text
 Jogo-Bubble-Shooter-POO/
-├── src/main/java/
-│   ├── Launcher.java          # Classe inicial para execução do Fat JAR
-│   ├── Main.java              # Inicialização da janela JavaFX
-│   ├── base/                  # Loop de animação (Janela), classe abstrata Jogo e AlertaErro
-│   ├── bubbleShooter/         # Lógica da partida, tabuleiro, física, mira, seletor e pontuação
-│   ├── fases/                 # Interface Fase, Fase1..Fase5, MontadorFase e ProgressoFases (JSON)
-│   └── telas/                 # GerenciadorTelas e implementação das telas do jogo
-├── src/main/resources/
-│   ├── estilos/               # Arquivo CSS da interface (estilo.css)
-│   ├── fontes/                # Fontes customizadas usadas nos textos e HUD
-│   └── imagens/               # Imagens de fundo das telas e das 5 fases
-├── screenshots/               # Capturas de tela do jogo em funcionamento
-├── bubble-shooter.jar         # Executável pronto para rodar
-├── progresso.json             # Dados de fases desbloqueadas e recordes
-└── pom.xml                    # Dependências e configuração do Maven Shade Plugin
+├── src/main/
+│   ├── java/
+│   │   ├── Launcher.java                # Classe de entrada para execução via JAR
+│   │   ├── Main.java                    # Inicialização da janela JavaFX
+│   │   ├── base/                        # Loop do jogo (AnimationTimer), janela e alertas de erro
+│   │   ├── bolhas/                      # Hierarquia de bolhas, power-ups, fábrica e paleta de cores
+│   │   ├── bubbleShooter/               # Tabuleiro, mira, busca de conexões, seletor e pontuação
+│   │   ├── fases/                       # Interface Fase, fases 1 a 5, montador e persistência JSON
+│   │   └── telas/                       # Telas da interface e gerenciador de navegação
+│   └── resources/
+│       ├── estilos/estilo.css           # Estilos dos botões e telas
+│       ├── fontes/                      # Fontes customizadas (.ttf)
+│       └── imagens/                     # Planos de fundo das telas e das fases
+├── screenshots/                         # Prints do jogo em execução
+├── bubble-shooter.jar                   # Executável empacotado
+├── progresso.json                       # Arquivo de save (fases, recordes e partida em andamento)
+└── pom.xml                              # Dependências e build Maven
 ```
 
-## Diagrama de Classes
+### Diagrama de Classes
 
 ```mermaid
 classDiagram
-    class Main {
-        +start(Stage)
-        +main(String[])
-    }
-    class GerenciadorTelas {
-        -Stage estagioPrincipal
-        -Scene cenaPrincipal
-        +exibirTela(Tela)
-        +mostrarMenu()
-        +mostrarTelaFases()
-        +mostrarJogo(Fase, int)
-    }
-    class Tela {
-        <<interface>>
-        +criarLayout() Parent
-    }
-    class Janela {
-        -Canvas canvas
-        -AnimationTimer timer
-        -Jogo jogo
-        +iniciar()
-        +parar()
-    }
-    class Jogo {
-        <<abstract>>
-        +atualizar()*
-        +desenhar(GraphicsContext)*
-        +isGameOver()* boolean
-    }
-    class JogoBubbleShooter {
-        -Tabuleiro tabuleiro
-        -Mira mira
-        -SeletorBolhas seletorBolhas
-        -CenarioJogo cenario
-        -Projetil projetil
-        +atualizar()
-        +desenhar(GraphicsContext)
-    }
-    class Bolha {
-        -double x, y, raio
-        -Color cor
-        +mover()
-        +desenhar(GraphicsContext)
-    }
-    class Projetil
-    class Tabuleiro {
-        -Bolha[][] grade
-        -Pontuacao pontuacao
-        +encaixarProjetil(Bolha) boolean
-        +descerNovaLinha(double) boolean
-    }
-    class Fase {
-        <<interface>>
-        +montarTabuleiro(Tabuleiro, int)
-        +getNome() String
-    }
-    class ProgressoFases {
-        +isDesbloqueada(int) boolean
-        +concluirFase(int, int)
-        +registrarPontuacao(int, int)
-    }
+  class Jogo {
+    <<abstract>>
+    +inicializar(largura, altura)
+    +atualizar()*
+    +desenhar(gc)*
+    +isGameOver()* boolean
+    +isVitoria()* boolean
+  }
 
-    Main --> GerenciadorTelas
-    GerenciadorTelas --> Tela
-    GerenciadorTelas --> Janela
-    GerenciadorTelas --> ProgressoFases
-    Janela --> Jogo
-    Jogo <|-- JogoBubbleShooter
-    Bolha <|-- Projetil
-    JogoBubbleShooter *-- Tabuleiro
-    JogoBubbleShooter *-- Mira
-    JogoBubbleShooter *-- SeletorBolhas
-    JogoBubbleShooter *-- CenarioJogo
-    JogoBubbleShooter --> Projetil
-    JogoBubbleShooter --> Fase
-    Tabuleiro o-- Bolha
-    Tabuleiro *-- Pontuacao
+  class JogoBubbleShooter {
+    -Fase faseAtual
+    -Tabuleiro tabuleiro
+    -Projetil projetil
+    -Mira mira
+    -SeletorBolhas seletorBolhas
+    +exportarEstado(numeroFase) EstadoPartida
+    +alternarPausa()
+    +trocarBolhaAtual()
+  }
+
+  class Tabuleiro {
+    -Bolha[][] grade
+    -Pontuacao pontuacao
+    +encaixarProjetil(projetil) boolean
+    +descerNovaLinha(linhaDerrota) boolean
+    +exportarGrade() String[]
+    +restaurarEstado(estado, largura, raio, inicioY)
+  }
+
+  class Bolha {
+    -double x
+    -double y
+    -double raio
+    -Color cor
+    +desenhar(gc)
+    +aplicarEfeito(bolhas, vizinhas) List~Bolha~
+    +getBonusPontos() int
+    +getCodigoTipo() char
+  }
+
+  class Projetil
+  class BolhaDourada {
+    +getBonusPontos() int
+    +getCodigoTipo() char
+  }
+  class BolhaExplosiva {
+    +aplicarEfeito(bolhas, vizinhas) List~Bolha~
+    +getCodigoTipo() char
+  }
+  class BolhaEliminadora {
+    +aplicarEfeito(bolhas, vizinhas) List~Bolha~
+    +getCodigoTipo() char
+  }
+
+  class CriarBolhas {
+    +criarAleatoria(x, y, raio, velX, velY)$ Bolha
+    +criarPorCodigo(tipo, cor, x, y, raio)$ Bolha
+  }
+
+  class Fase {
+    <<interface>>
+    +getNome() String
+    +getCaminhoImagemFundo() String
+    +getTirosParaDescer() int
+    +montarTabuleiro(tabuleiro, larguraTela)
+  }
+
+  class Fase1
+  class Fase2
+  class Fase3
+  class Fase4
+  class Fase5
+
+  class ProgressoFases {
+    +concluirFase(numeroFase, pontuacao)$
+    +salvarPartidaEmAndamento(estado)$+getPartidaEmAndamento()$ EstadoPartida
+  }
+
+  class EstadoPartida {
+    -int numeroFase
+    -int pontuacao
+    -int contadorTiros
+    -String[] linhasGrade
+  }
+
+  class Tela {
+    <<interface>>
+    +criarLayout() Parent
+  }
+
+  class GerenciadorTelas {
+    +mostrarMenu()
+    +mostrarTelaFases()
+    +continuarPartidaSalva()
+    +mostrarJogo(fase, numeroFase)
+  }
+
+  Jogo <|-- JogoBubbleShooter
+  JogoBubbleShooter *-- Tabuleiro
+  JogoBubbleShooter *-- Projetil
+  JogoBubbleShooter --> Fase
+  JogoBubbleShooter ..> EstadoPartida
+
+  Tabuleiro o-- Bolha
+  Tabuleiro *-- Pontuacao
+  Tabuleiro ..> CriarBolhas
+
+  Bolha <|-- Projetil
+  Bolha <|-- BolhaDourada
+  Bolha <|-- BolhaExplosiva
+  Bolha <|-- BolhaEliminadora
+  CriarBolhas ..> Bolha
+
+  Fase <|.. Fase1
+  Fase <|.. Fase2
+  Fase <|.. Fase3
+  Fase <|.. Fase4
+  Fase <|.. Fase5
+
+  ProgressoFases o-- EstadoPartida
+  GerenciadorTelas --> Tela
+  GerenciadorTelas --> JogoBubbleShooter
+  GerenciadorTelas ..> ProgressoFases
 ```
 
 ## Capturas de Tela
-
-As imagens da interface gráfica em execução estão disponíveis na pasta `screenshots/` deste repositório:
 
 | Menu Principal | Seleção de Fases |
 | :---: | :---: |

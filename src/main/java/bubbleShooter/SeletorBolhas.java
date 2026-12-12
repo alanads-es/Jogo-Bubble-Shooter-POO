@@ -1,5 +1,6 @@
 package bubbleShooter;
 
+import bolhas.Bolha;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 
@@ -60,10 +61,6 @@ public class SeletorBolhas {
         double distAtual = Math.hypot(mouseX - centroX, mouseY - centroY);
         double distProxima = Math.hypot(mouseX - (centroX + DISTANCIA_PROXIMA), mouseY - centroY);
         return distAtual <= RAIO_ATUAL + 4 || distProxima <= RAIO_PROXIMA + 5;
-    }
-
-    public void desenhar(GraphicsContext gc, double centroX, double centroY) {
-        desenhar(gc, centroX, centroY, true);
     }
 
     public void desenhar(GraphicsContext gc, double centroX, double centroY, boolean mostrarAtual) {
@@ -134,6 +131,14 @@ public class SeletorBolhas {
 
     public Color getCorProxima() {
         return corProxima;
+    }
+
+    public Color getCorAtualEfetiva() {
+        return avancando ? corProxima : corAtual;
+    }
+
+    public Color getCorProximaEfetiva() {
+        return avancando ? corNovaProxima : corProxima;
     }
 
     public boolean isTrocando() {

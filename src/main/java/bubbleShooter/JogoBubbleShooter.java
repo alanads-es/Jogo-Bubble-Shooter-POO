@@ -1,6 +1,10 @@
 package bubbleShooter;
 
 import base.Jogo;
+import bolhas.Bolha;
+import bolhas.PaletaCores;
+import bolhas.Projetil;
+import fases.EstadoPartida;
 import fases.Fase;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.input.MouseButton;
@@ -12,6 +16,7 @@ public class JogoBubbleShooter extends Jogo {
     private static final double RAIO_BOLHA = 15.0;
 
     private final Fase faseAtual;
+    private final EstadoPartida estadoSalvo;
     private Projetil projetil;
     private Tabuleiro tabuleiro;
     private Mira mira;
@@ -25,7 +30,12 @@ public class JogoBubbleShooter extends Jogo {
     private int contadorTiros = 0;
 
     public JogoBubbleShooter(Fase fase) {
+        this(fase, null);
+    }
+
+    public JogoBubbleShooter(Fase fase, EstadoPartida estadoSalvo) {
         this.faseAtual = fase;
+        this.estadoSalvo = estadoSalvo;
     }
 
     public void alternarTrajetoria() { mostrarTrajetoria = !mostrarTrajetoria; }
@@ -36,16 +46,41 @@ public class JogoBubbleShooter extends Jogo {
         super.inicializar(largura, altura);
 
         estado = Estado.JOGANDO;
-        contadorTiros = 0;
         linhaDerrota = altura - 130;
         cenario = new CenarioJogo(faseAtual, linhaDerrota);
-
         mira = new Mira(largura / 2.0, altura - 45.0);
-        seletorBolhas = new SeletorBolhas(PaletaCores.sortearCor(), PaletaCores.sortearCor());
         tabuleiro = new Tabuleiro();
-        faseAtual.montarTabuleiro(tabuleiro, largura);
+
+        if (estadoSalvo != null) {
+            contadorTiros = estadoSalvo.getContadorTiros();
+            seletorBolhas = new SeletorBolhas(
+                    PaletaCores.decodificarCor(estadoSalvo.getCorAtual()),
+                    PaletaCores.decodificarCor(estadoSalvo.getCorProxima())
+            );
+            tabuleiro.restaurarEstado(estadoSalvo, largura, (int) RAIO_BOLHA, 0);
+        } else {
+            contadorTiros = 0;
+            seletorBolhas = new SeletorBolhas(PaletaCores.sortearCor(), PaletaCores.sortearCor());
+            faseAtual.montarTabuleiro(tabuleiro, largura);
+        }
 
         prepararNovoProjetil();
+    }
+
+    public EstadoPartida exportarEstado(int numeroFase) {
+        return new EstadoPartida(
+                numeroFase,
+                tabuleiro.getPontuacao(),
+                contadorTiros,
+                tabuleiro.getDeslocamentoParidade(),
+                PaletaCores.codificarCor(seletorBolhas.getCorAtualEfetiva()),
+                PaletaCores.codificarCor(seletorBolhas.getCorProximaEfetiva()),
+                tabuleiro.exportarGrade()
+        );
+    }
+
+    public boolean isEmAndamento() {
+        return estado == Estado.JOGANDO || estado == Estado.PAUSADO;
     }
 
     @Override

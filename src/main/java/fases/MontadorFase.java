@@ -1,7 +1,7 @@
 package fases;
 
-import bubbleShooter.Bolha;
-import bubbleShooter.PaletaCores;
+import bolhas.Bolha;
+import bolhas.CriarBolhas;
 import bubbleShooter.Tabuleiro;
 
 public class MontadorFase {
@@ -30,8 +30,6 @@ public class MontadorFase {
     }
 
     private static Bolha criarBolhaAleatoria(int raio) {
-        Bolha bolha = new Bolha(0, 0, raio, 0, 0);
-        bolha.setCor(PaletaCores.sortearCor());
-        return bolha;
+        return CriarBolhas.criarAleatoria(0, 0, raio, 0, 0);
     }
 }

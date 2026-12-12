@@ -1,5 +1,7 @@
 package bubbleShooter;
 
+import bolhas.Bolha;
+
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;

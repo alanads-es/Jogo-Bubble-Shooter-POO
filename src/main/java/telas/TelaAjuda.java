@@ -35,6 +35,9 @@ public class TelaAjuda implements Tela {
         adicionarLinha(tabela, 3, "Tecla ESC:", "Pausa ou continua a partida");
         adicionarLinha(tabela, 4, "Tecla F11:", "Ativa ou desativa a tela cheia");
         adicionarLinha(tabela, 5, "Objetivo:", "Junte 3 ou mais bolhas iguais sem cruzar a linha vermelha");
+        adicionarLinha(tabela, 6, "Bolha explosiva (!):", "Ao estourar, elimina as bolhas vizinhas");
+        adicionarLinha(tabela, 7, "Bolha eliminadora (X):", "Elimina todas as bolhas da sua cor");
+        adicionarLinha(tabela, 8, "Bolha dourada (★):", "Concede 50 pontos extras ao estourar");
 
         Button btnVoltar = new Button("Voltar ao Menu");
         btnVoltar.setPrefSize(210, 45);

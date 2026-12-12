@@ -1,7 +1,8 @@
-package bubbleShooter;
+package bolhas;
 
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
+import java.util.List;
 
 public class Bolha {
 
@@ -71,8 +72,32 @@ public class Bolha {
 
         if (raio > 0) {
             desenharForma(gc, x, y, raio, cor);
+            desenharIdentificacaoEspecial(gc);
         }
     }
+
+    private void desenharIdentificacaoEspecial(GraphicsContext gc) {
+        if (!isEspecial()) return;
+
+        if (raio > 4) {
+            gc.setStroke(Color.rgb(255, 255, 255, 0.75));
+            gc.setLineWidth(1.5);
+            gc.strokeOval(x + 2.5, y + 2.5, (raio - 2.5) * 2, (raio - 2.5) * 2);
+        }
+
+        desenharIconeEspecial(gc, x + raio, y + raio, raio);
+    }
+
+    protected boolean isEspecial() { return false; }
+
+    protected void desenharIconeEspecial(GraphicsContext gc, double centroX, double centroY, double raio) {}
+
+    public List<Bolha> aplicarEfeito(List<Bolha> bolhas, List<Bolha> vizinhas) {
+        return List.of();
+    }
+
+    public int getBonusPontos() { return 0; }
+    public char getCodigoTipo() { return 'C'; }
 
     public static void desenharForma(
             GraphicsContext gc,

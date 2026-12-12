@@ -16,7 +16,7 @@ public class Fase4 implements Fase {
 
     @Override
     public int getTirosParaDescer() {
-        return 20;
+        return 30;
     }
 
     @Override

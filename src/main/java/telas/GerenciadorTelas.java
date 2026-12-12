@@ -26,16 +26,26 @@ public class GerenciadorTelas {
     private final int largura = 800;
     private final int altura = 600;
 
+    private JogoBubbleShooter jogoAtivo;
+    private int faseAtiva;
+
     public GerenciadorTelas(Stage estagioPrincipal) {
         this.estagioPrincipal = estagioPrincipal;
         this.cenaPrincipal = new Scene(new StackPane(), largura, altura);
 
         estagioPrincipal.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);
         estagioPrincipal.setFullScreenExitHint("Pressione F11 para sair da tela cheia");
+        estagioPrincipal.setOnCloseRequest(e -> salvarPartidaSeAtiva());
 
         carregarFontes();
         aplicarEstilo(cenaPrincipal);
         estagioPrincipal.setScene(cenaPrincipal);
+    }
+
+    private void salvarPartidaSeAtiva() {
+        if (jogoAtivo != null && jogoAtivo.isEmAndamento()) {
+            ProgressoFases.salvarPartidaEmAndamento(jogoAtivo.exportarEstado(faseAtiva));
+        }
     }
 
     private void carregarFontes() {
@@ -100,6 +110,7 @@ public class GerenciadorTelas {
     }
 
     public void exibirTela(Tela tela) {
+        jogoAtivo = null;
         cenaPrincipal.setRoot(envolverComEscala(tela.criarLayout()));
         cenaPrincipal.setOnKeyPressed(e -> {
             if (e.getCode() == KeyCode.F11) {
@@ -129,24 +140,53 @@ public class GerenciadorTelas {
         exibirTela(new TelaGameOver(this, pontuacao));
     }
 
+    private Fase criarFasePorNumero(int numeroFase) {
+        return switch (numeroFase) {
+            case 1 -> new Fase1();
+            case 2 -> new Fase2();
+            case 3 -> new Fase3();
+            case 4 -> new Fase4();
+            case 5 -> new Fase5();
+            default -> null;
+        };
+    }
+
     public void iniciarFase(int numeroFase) {
-        if (!ProgressoFases.isDesbloqueada(numeroFase)) {
+        Fase fase = criarFasePorNumero(numeroFase);
+        if (fase == null || !ProgressoFases.isDesbloqueada(numeroFase)) {
+            mostrarTelaFases();
+            return;
+        }
+        ProgressoFases.limparPartidaEmAndamento();
+        mostrarJogo(fase, numeroFase, null);
+    }
+
+    public void continuarPartidaSalva() {
+        EstadoPartida salvo = ProgressoFases.getPartidaEmAndamento();
+        if (salvo == null) {
             mostrarTelaFases();
             return;
         }
 
-        switch (numeroFase) {
-            case 1 -> mostrarJogo(new Fase1(), 1);
-            case 2 -> mostrarJogo(new Fase2(), 2);
-            case 3 -> mostrarJogo(new Fase3(), 3);
-            case 4 -> mostrarJogo(new Fase4(), 4);
-            case 5 -> mostrarJogo(new Fase5(), 5);
-            default -> mostrarTelaFases();
+        Fase fase = criarFasePorNumero(salvo.getNumeroFase());
+        if (fase == null || !ProgressoFases.isDesbloqueada(salvo.getNumeroFase())) {
+            ProgressoFases.limparPartidaEmAndamento();
+            mostrarTelaFases();
+            return;
         }
+
+        mostrarJogo(fase, salvo.getNumeroFase(), salvo);
     }
 
     public void mostrarJogo(Fase fase, int numeroFase) {
-        JogoBubbleShooter jogo = new JogoBubbleShooter(fase);
+        ProgressoFases.limparPartidaEmAndamento();
+        mostrarJogo(fase, numeroFase, null);
+    }
+
+    private void mostrarJogo(Fase fase, int numeroFase, EstadoPartida estadoSalvo) {
+        JogoBubbleShooter jogo = new JogoBubbleShooter(fase, estadoSalvo);
+        this.jogoAtivo = jogo;
+        this.faseAtiva = numeroFase;
 
         Janela janela = new Janela(
                 jogo,
@@ -199,6 +239,7 @@ public class GerenciadorTelas {
                 },
                 () -> {
                     janela.parar();
+                    salvarPartidaSeAtiva();
                     mostrarMenu();
                 }
         );

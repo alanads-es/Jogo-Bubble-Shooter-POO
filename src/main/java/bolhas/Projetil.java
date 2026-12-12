@@ -1,4 +1,4 @@
-package bubbleShooter;
+package bolhas;
 
 import javafx.scene.canvas.GraphicsContext;
 

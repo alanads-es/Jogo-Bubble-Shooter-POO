@@ -10,7 +10,6 @@ public class JogoBubbleShooter extends Jogo {
 
     private static final double VELOCIDADE_PROJETIL = 4.0;
     private static final double RAIO_BOLHA = 15.0;
-    private static final int TIROS_PARA_DESCER = 6;
 
     private final Fase faseAtual;
     private Projetil projetil;
@@ -76,7 +75,7 @@ public class JogoBubbleShooter extends Jogo {
 
                 if (temBolhasAtivas()) {
                     contadorTiros++;
-                    if (contadorTiros >= TIROS_PARA_DESCER) {
+                    if (contadorTiros >= faseAtual.getTirosParaDescer()) {
                         contadorTiros = 0;
                         if (tabuleiro.descerNovaLinha(linhaDerrota)) {
                             estado = Estado.DERROTA;

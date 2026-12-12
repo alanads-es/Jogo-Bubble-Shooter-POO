@@ -15,6 +15,11 @@ public class Fase2 implements Fase {
     }
 
     @Override
+    public int getTirosParaDescer() {
+        return 40;
+    }
+
+    @Override
     public void montarTabuleiro(
             Tabuleiro tabuleiro,
             int larguraTela) {

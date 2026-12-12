@@ -9,4 +9,8 @@ public interface Fase {
     default String getCaminhoImagemFundo() {
         return "/imagens/bg_jogo.png";
     }
+
+    default int getTirosParaDescer() {
+        return 6;
+    }
 }
